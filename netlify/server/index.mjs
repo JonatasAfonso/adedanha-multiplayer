@@ -1,5 +1,6 @@
 import { upgradeWebSocket } from "@netlify/server";
 import { randomBytes, randomUUID } from "node:crypto";
+import lexiconData from "../../public/lexicon.json" with { type: "json" };
 
 const rooms = new Map();
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -54,41 +55,76 @@ function cleanRoom(room) {
     if (![...room.players.values()].some(p => p.connected)) rooms.delete(room.code);
   }, 30 * 60 * 1000);
 }
+
+function normalizeWord(value) {
+  return String(value || "").trim().toLocaleLowerCase("pt").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "'")
+    .replace(/\s+/g, " ");
+}
+function canonicalWord(value) {
+  const normalized = normalizeWord(value);
+  return lexiconData.aliases[normalized] || normalized;
+}
+function validateAnswer(category, answer, letter) {
+  const value = String(answer || "").trim();
+  if (!value) return { status: "empty", points: 0, reason: "Resposta em branco." };
+  const normalized = normalizeWord(value);
+  const expected = normalizeWord(letter);
+  if (!normalized.startsWith(expected)) {
+    return { status: "invalid", points: 0, reason: `A resposta não começa com ${letter}.` };
+  }
+  const known = (lexiconData.categories[category] || []).some(word => normalizeWord(word) === normalized);
+  if (!known) {
+    return { status: "review", points: 0, reason: "Palavra não encontrada no léxico inicial; necessita revisão." , canonical: canonicalWord(value) };
+  }
+  return { status: "valid", points: 0, reason: "Palavra reconhecida.", canonical: canonicalWord(value) };
+}
+
 function closeRound(room, reason) {
   if (room.phase !== "playing") return;
   if (room.roundTimer) clearTimeout(room.roundTimer);
-  const submissions = [...room.players.values()].filter(p => p.submitted);
+
+  const validated = new Map();
   const answerCounts = new Map();
-  for (const p of submissions) {
+  for (const p of room.players.values()) {
+    const perCategory = {};
     for (const category of CATEGORIES) {
-      const answer = String(p.answers?.[category] || "").trim();
-      if (!answer) continue;
-      const key = `${category}:${answer.toLocaleLowerCase("pt-PT")}`;
-      answerCounts.set(key, (answerCounts.get(key) || 0) + 1);
+      const answer = p.submitted ? String(p.answers?.[category] || "").trim() : "";
+      const result = validateAnswer(category, answer, room.letter);
+      perCategory[category] = { answer, ...result };
+      if (result.status === "valid") {
+        const key = `${category}:${result.canonical}`;
+        answerCounts.set(key, (answerCounts.get(key) || 0) + 1);
+      }
     }
+    validated.set(p.id, perCategory);
   }
+
   const scores = [];
   for (const p of room.players.values()) {
-    if (!p.submitted) p.answers = {};
     let roundPoints = 0;
     const breakdown = {};
     for (const category of CATEGORIES) {
-      const answer = String(p.answers?.[category] || "").trim();
-      const key = `${category}:${answer.toLocaleLowerCase("pt-PT")}`;
-      const points = !answer ? 0 : (answerCounts.get(key) === 1 ? 10 : 5);
-      breakdown[category] = { answer, points };
+      const item = validated.get(p.id)[category];
+      let points = 0;
+      if (item.status === "valid") {
+        const key = `${category}:${item.canonical}`;
+        points = answerCounts.get(key) === 1 ? 10 : 5;
+      }
+      breakdown[category] = { ...item, points };
       roundPoints += points;
     }
     p.score += roundPoints;
     scores.push({ playerId: p.id, name: p.name, roundPoints, total: p.score, breakdown });
   }
   scores.sort((a, b) => b.total - a.total);
-  room.results = { reason, scores };
+  room.results = { reason, scores, validationVersion: lexiconData.version };
   room.phase = "results";
   room.deadline = null;
   sync(room);
   broadcast(room, "notice", { message: reason === "stop" ? "Alguém carregou em STOP!" : "O tempo terminou!" });
 }
+
 function handleMessage(socket, raw, session) {
   let msg;
   try { msg = JSON.parse(String(raw)); } catch { return fail(socket, "Mensagem inválida."); }

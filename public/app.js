@@ -150,7 +150,13 @@
       const title = document.createElement("strong"); title.textContent = c;
       const answer = document.createElement("span"); answer.textContent = item.answer || "—";
       const pts = document.createElement("small"); pts.textContent = `+${item.points}`;
-      row.append(title, answer, pts); $("answersReview").append(row);
+      const status = document.createElement("em");
+      const labels = { valid: "Válida", invalid: "Letra incorreta", review: "Revisão", empty: "Em branco" };
+      status.className = `answer-status status-${item.status || "empty"}`;
+      status.textContent = labels[item.status] || "Sem validação";
+      const reason = document.createElement("small"); reason.className = "answer-reason";
+      reason.textContent = item.reason || "";
+      row.append(title, answer, status, pts, reason); $("answersReview").append(row);
     });
     $("nextBtn").classList.toggle("hidden", !isHost);
     $("backLobbyBtn").classList.toggle("hidden", isHost);
