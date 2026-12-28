@@ -1,54 +1,102 @@
-# Adedanha Party — versão 2.0
+# Adedanha Party 3.0 — Multiplayer
 
-Jogo multiplayer de Adedanha/Stop em HTML, CSS e JavaScript, preparado para Netlify Server e WebSockets.
+Jogo de Adedanha em tempo real com HTML, CSS, JavaScript e WebSockets, preparado para Netlify Server.
 
-## Novidades da versão 2.0
+## Funcionalidades
 
-- Validação da letra inicial no servidor (ignora maiúsculas, minúsculas e acentos).
-- Validação lexical por categoria com um léxico local PT-BR + PT-PT.
-- Comparação de respostas através de uma forma canónica: por exemplo, `Juliana` e `Juliane` são agrupadas pela equivalência configurada.
-- Resultados mostram estados: válida, letra incorreta, revisão ou em branco.
-- Pontuação: 10 pontos para resposta válida e única; 5 para resposta válida repetida; 0 para inválida, em branco ou pendente de revisão.
-- O servidor é a autoridade da validação e da pontuação.
+- Criar sala como anfitrião e entrar por código de 6 caracteres.
+- Até 24 jogadores por sala nesta configuração inicial.
+- Estado da sala sincronizado por WebSocket.
+- Letras A–Z sem repetição até esgotar o alfabeto.
+- Rondas de 90 segundos, entrega de respostas e botão STOP.
+- Classificação por pontos: 10 para resposta única, 5 para resposta repetida e 0 para campo vazio.
+- Histórico de pontos acumulados por jogador.
+- Reconexão básica com token de sessão após refresh ou perda temporária de ligação.
+- Interface responsiva em português.
 
-## Limitação importante do léxico
+## Requisitos
 
-O ficheiro `public/lexicon.json` é uma **base inicial curada e expansível**, não contém 500.000 palavras. Não seria correto afirmar que existe um dicionário de 500 mil palavras nesta versão. Respostas que começam pela letra certa mas não constam do léxico ficam como **Revisão**, em vez de serem declaradas inexistentes. Assim evitamos rejeitar regionalismos, nomes próprios ou palavras válidas que ainda não foram adicionadas.
-
-Para ampliar o vocabulário, acrescenta palavras aos arrays de cada categoria e equivalências ao objeto `aliases`. As equivalências são aplicadas apenas na comparação de respostas da mesma categoria; sinónimos comuns não são automaticamente tratados como a mesma resposta.
+- Node.js 24 ou superior (obrigatório para Netlify Server).
+- Conta Netlify com acesso ao **Netlify Server**. Atualmente a funcionalidade está em Early Access e pode exigir um plano com créditos.
 
 ## Executar localmente
 
-Requisitos: Node.js 24+.
-
 ```bash
 npm install
-npm run dev
+npx netlify dev  # CLI 27.17.0 ou superior
 ```
 
-Abre o endereço local apresentado pelo Netlify CLI.
+Abre o endereço local indicado pelo Netlify CLI. Para testar multiplayer, abre várias janelas/anónimas ou dispositivos usando o mesmo endereço.
 
-## Publicar
+## Publicar no Netlify
 
-Publica este projeto através de um repositório Git ligado ao Netlify. Mantém `netlify/server/index.mjs` no caminho indicado: o backend usa Netlify Server e WebSockets. A funcionalidade Netlify Server está em Early Access e requer versões compatíveis do Netlify CLI e Node.js.
+1. Cria um repositório Git e envia todo o conteúdo desta pasta.
+2. No Netlify, escolhe **Add new project → Import an existing project** e liga o repositório.
+3. Build command: deixa vazio.
+4. Publish directory: `public`.
+5. Confirma que o projeto tem acesso ao **Netlify Server** e faz o deploy.
+6. Abre o URL publicado em vários dispositivos e testa criar/entrar numa sala.
+
+O servidor WebSocket fica em `/ws`. O frontend escolhe automaticamente `ws://` em desenvolvimento e `wss://` em HTTPS.
 
 ## Estrutura
 
 ```text
-adedanha-party-v2/
+adedanha-multiplayer/
 ├── netlify/
 │   └── server/
 │       └── index.mjs
 ├── public/
 │   ├── index.html
-│   ├── app.js
 │   ├── styles.css
-│   └── lexicon.json
+│   └── app.js
 ├── netlify.toml
-├── package.json
-└── README.md
+└── package.json
 ```
 
-## Nota sobre persistência
+## Importante: escala e persistência
 
-Tal como no MVP anterior, as salas e pontuações vivem em memória no processo do servidor. Um reinício do processo perde as salas; múltiplas instâncias não partilham estado. Para produção com escala, será necessário armazenamento partilhado e coordenação em tempo real.
+Esta versão é um MVP funcional e mantém as salas em memória no processo do servidor. É adequada para validar o jogo e jogar em pequena escala numa única instância.
+
+- As salas desaparecem se o servidor reiniciar ou for substituído.
+- Em configurações com várias instâncias, os jogadores de uma mesma sala podem ser encaminhados para processos diferentes. Para escalar de verdade, é necessário trocar o estado em memória por um armazenamento partilhado (por exemplo, Netlify Database/Postgres) e coordenar eventos entre instâncias com um mecanismo pub/sub.
+- O Netlify Server está em Early Access e os limites de instâncias, conexões e duração de WebSocket dependem do plano e podem mudar. O cliente já tenta reconectar, mas a ronda em curso pode ser perdida num reinício.
+- O limite de 24 jogadores é uma regra da aplicação, não uma garantia de capacidade da infraestrutura.
+
+## Regras de pontuação desta versão
+
+A pontuação é calculada automaticamente pelo servidor:
+- 10 pontos: resposta preenchida e única naquela categoria.
+- 5 pontos: resposta preenchida mas repetida por outro jogador.
+- 0 pontos: resposta vazia.
+
+O jogo não faz validação semântica das palavras; os jogadores devem combinar previamente as regras de aceitação das respostas.
+
+
+## Novidades da versão 3.0
+
+- Bónus de velocidade: +5 pontos para o primeiro jogador cuja entrega é registada pelo servidor.
+- Bónus da palavra mais comprida: +5 pontos por categoria; todos os empatados no maior comprimento recebem o bónus.
+- Fase de votação anónima para respostas que não constam do léxico.
+- Resposta desconhecida repetida por mais de um participante é aceite automaticamente.
+- Em empate, o voto do anfitrião desempata; se o anfitrião for autor da resposta, ela é rejeitada.
+- O anfitrião pode finalizar a jogatina e todos veem a classificação final.
+- Convidados podem sair da sala através do botão no topo.
+
+### Notas de regras e limitações
+
+- A votação tem um limite de 60 segundos. Se não houver maioria, aplica-se a regra de empate descrita acima.
+- O voto é secreto durante a votação: os participantes veem a palavra, a categoria e a quantidade de votos, mas não os autores nem a distribuição SIM/NÃO.
+- O bónus de velocidade é atribuído ao primeiro envio aceite pelo servidor, incluindo STOP.
+- O léxico continua a ser uma lista inicial e não contém 500 mil palavras. Termos desconhecidos passam por votação.
+- O estado das salas continua em memória do processo Netlify Server. Um reinício pode perder salas e pontuações; esta versão não inclui persistência externa.
+- O servidor mantém o limite de 24 participantes por sala.
+
+
+## Correção 3.0.1 — controlos e votação
+
+- Corrigida a ausência dos elementos HTML da vista de votação e do ecrã de fim de jogo.
+- Adicionados os botões globais de host/convidado no cabeçalho.
+- Corrigidos os listeners que apontavam para IDs inexistentes e interrompiam a execução do JavaScript.
+- O convidado pode sair e regressar ao ecrã inicial; o host pode finalizar a partida para todos.
+- Validação de sintaxe JavaScript executada com `node --check`.

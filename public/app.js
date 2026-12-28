@@ -1,7 +1,8 @@
 (() => {
   const $ = id => document.getElementById(id);
   const categories = ["Nome", "Objeto", "Lugar", "Brinquedo", "Comida", "Animal", "Fruta"];
-  const views = ["homeView", "roomView", "gameView", "resultsView"];
+  const views = ["homeView", "roomView", "gameView", "votingView", "resultsView", "finishedView"];
+  const votedItems = new Set();
   let ws, currentRoom = null, playerId = null, reconnectToken = null, isHost = false;
   let timerInterval = null, toastTimer = null, latestPhase = null;
 
@@ -53,16 +54,22 @@
         if (currentRoom.phase === "lobby") { renderedRoundKey = null; showView("roomView"); }
         if (currentRoom.phase === "playing") showView("gameView");
         if (currentRoom.phase === "results") showView("resultsView");
+        if (currentRoom.phase === "voting") showView("votingView");
+        if (currentRoom.phase === "finished") showView("finishedView");
       }
       renderRoom(currentRoom);
       if (currentRoom.phase === "playing") renderGame(currentRoom);
       if (currentRoom.phase === "results") renderResults(currentRoom);
+      if (currentRoom.phase === "voting") renderVoting(currentRoom);
+      if (currentRoom.phase === "finished") renderFinished(currentRoom);
       return;
     }
     if (msg.type === "notice") toast(msg.message);
     if (msg.type === "left") {
       currentRoom = null; playerId = null; reconnectToken = null; isHost = false;
-      sessionStorage.removeItem("adedanha-session"); latestPhase = null; showView("homeView");
+      sessionStorage.removeItem("adedanha-session"); latestPhase = null;
+      if (ws && ws.readyState === WebSocket.OPEN) ws.close();
+      showView("homeView");
     }
   }
   function renderRoom(room) {
@@ -83,7 +90,10 @@
       card.append(avatar, info, marker); $("playersList").append(card);
     });
     isHost = room.hostId === playerId;
-    $("hostControls").classList.toggle("hidden", !isHost || room.phase !== "lobby");
+    $("hostControls").classList.toggle("hidden", !isHost || room.phase === "finished");
+    $("startBtn").classList.toggle("hidden", room.phase !== "lobby");
+    $("globalFinishBtn").classList.toggle("hidden", !isHost || room.phase === "finished");
+    $("globalLeaveBtn").classList.toggle("hidden", isHost || room.phase === "finished");
     $("waitingHost").classList.toggle("hidden", isHost || room.phase !== "lobby");
     $("startBtn").disabled = !isHost || room.players.filter(p => p.connected).length < 1;
     if (room.phase === "lobby") showView("roomView");
@@ -163,6 +173,48 @@
     $("nextRoundHint").textContent = isHost ? "És o anfitrião. Quando estiverem prontos, avança!" : "O anfitrião vai iniciar a próxima ronda.";
   }
 
+
+  function renderVoting(room) {
+    showView("votingView");
+    const list = $("voteList"); list.replaceChildren();
+    (room.voteItems || []).forEach(item => {
+      const card = document.createElement("article"); card.className = "vote-card";
+      const info = document.createElement("div");
+      const title = document.createElement("h3"); title.textContent = `${item.category}: ${item.answer}`;
+      const count = document.createElement("small"); count.textContent = `${item.votes}/${item.totalVoters} votos registados`;
+      info.append(title, count);
+      const actions = document.createElement("div"); actions.className = "vote-actions";
+      const yes = document.createElement("button"); yes.type = "button"; yes.className = "btn btn-primary"; yes.textContent = "Sim, existe";
+      const no = document.createElement("button"); no.type = "button"; no.className = "btn btn-stop"; no.textContent = "Não existe";
+      const voted = votedItems.has(item.id);
+      yes.disabled = no.disabled = voted;
+      yes.addEventListener("click", () => {
+        if (votedItems.has(item.id)) return;
+        votedItems.add(item.id); send("vote", { itemId: item.id, choice: "yes" });
+        yes.disabled = no.disabled = true;
+        count.textContent = "Voto registado. A aguardar os restantes jogadores…";
+      });
+      no.addEventListener("click", () => {
+        if (votedItems.has(item.id)) return;
+        votedItems.add(item.id); send("vote", { itemId: item.id, choice: "no" });
+        yes.disabled = no.disabled = true;
+        count.textContent = "Voto registado. A aguardar os restantes jogadores…";
+      });
+      actions.append(yes, no); card.append(info, actions); list.append(card);
+    });
+    if (!(room.voteItems || []).length) list.textContent = "Não há palavras pendentes de votação.";
+  }
+  function renderFinished(room) {
+    showView("finishedView");
+    const list = $("finalScoreList"); list.replaceChildren();
+    (room.finalScores || []).forEach((s, i) => {
+      const row = document.createElement("div"); row.className = "score-row";
+      const name = document.createElement("strong"); name.textContent = `${i+1}. ${s.name}`;
+      const points = document.createElement("span"); points.className = "points"; points.textContent = `${s.total} pts`;
+      row.append(name, points); list.append(row);
+    });
+  }
+
   $("createBtn").addEventListener("click", () => {
     const name = $("hostName").value.trim();
     if (!name) return toast("Escreve o teu nome primeiro.");
@@ -186,6 +238,18 @@
   });
   $("stopBtn").addEventListener("click", () => send("stop", { answers: collectAnswers() }));
   $("nextBtn").addEventListener("click", () => send("next"));
+  $("globalFinishBtn").addEventListener("click", () => {
+    if (isHost && confirm("Finalizar a jogatina para todos os jogadores?")) send("finish");
+  });
+  $("globalLeaveBtn").addEventListener("click", () => {
+    if (!isHost && confirm("Queres sair desta sala?")) send("leave");
+  });
+  $("finishedExitBtn").addEventListener("click", () => {
+    currentRoom = null; playerId = null; reconnectToken = null; isHost = false; latestPhase = null;
+    sessionStorage.removeItem("adedanha-session");
+    if (ws && ws.readyState === WebSocket.OPEN) ws.close();
+    showView("homeView");
+  });
   $("backLobbyBtn").addEventListener("click", () => toast("Aguarda que o anfitrião inicie a próxima ronda."));
 
   // Resume a previous session after a page refresh.

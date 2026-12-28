@@ -12,7 +12,7 @@
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="/" aria-label="Adedanha Party início"><span class="brand-mark">A!</span><span>ADEDANHA<br><small>PARTY</small></span></a>
-      <div class="online-pill"><i></i> JOGO MULTIPLAYER</div>
+      <div class="online-pill"><i></i> JOGO MULTIPLAYER</div><div class="global-actions"><button id="globalLeaveBtn" class="copy-btn hidden" type="button">Sair da sala</button><button id="globalFinishBtn" class="copy-btn hidden" type="button">Finalizar jogatina</button></div><div class="global-actions"><button id="globalLeaveBtn" class="copy-btn hidden">Sair da sala</button><button id="globalFinishBtn" class="copy-btn hidden">Finalizar jogatina</button></div>
     </header>
 
     <section id="homeView" class="view">
@@ -73,6 +73,17 @@
       <form id="answersForm" class="answer-grid"></form>
       <div class="submit-row"><p id="gameMessage">Sê rápido, mas pensa bem! 🚀</p><div class="submit-actions"><button id="submitBtn" type="submit" form="answersForm" class="btn btn-primary">Entregar respostas ✓</button><button id="stopBtn" type="button" class="btn btn-stop">STOP! ✋</button></div></div>
       <div id="spectatorNotice" class="tip hidden">As tuas respostas foram entregues. Aguarda pelos restantes jogadores!</div>
+    </section>
+
+    <section id="votingView" class="view hidden">
+      <div class="results-hero"><span class="eyebrow">VALIDAÇÃO COLETIVA</span><h1>Estas palavras existem? 🗳️</h1><p>Vota sem saber quem escreveu. Os votos são secretos até ao fim.</p></div>
+      <section class="panel answers-panel"><div id="voteList"></div></section>
+    </section>
+
+    <section id="finishedView" class="view hidden">
+      <div class="results-hero"><span class="eyebrow">JOGATINA ENCERRADA</span><h1>Fim de jogo! 🏆</h1><p>Classificação final</p></div>
+      <section class="panel score-panel"><div id="finalScoreList"></div></section>
+      <button id="finishedExitBtn" class="btn btn-dark" type="button">Voltar ao início</button>
     </section>
 
     <section id="resultsView" class="view hidden">

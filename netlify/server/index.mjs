@@ -37,7 +37,9 @@ function publicRoom(room) {
       id: p.id, name: p.name, connected: p.connected,
       submitted: Boolean(p.submitted), score: p.score
     })),
-    results: room.phase === "results" ? room.results : undefined
+    results: room.phase === "results" ? room.results : undefined,
+    finalScores: room.phase === "finished" ? room.finalScores : undefined,
+    voteItems: room.phase === "voting" ? room.voteItems.map(v => ({ id: v.id, category: v.category, answer: v.answer, votes: Object.keys(v.votes).length, totalVoters: room.players.size })) : undefined
   };
 }
 function sync(room) { broadcast(room, "room_state", { room: publicRoom(room) }); }
@@ -80,49 +82,109 @@ function validateAnswer(category, answer, letter) {
   return { status: "valid", points: 0, reason: "Palavra reconhecida.", canonical: canonicalWord(value) };
 }
 
-function closeRound(room, reason) {
-  if (room.phase !== "playing") return;
-  if (room.roundTimer) clearTimeout(room.roundTimer);
 
-  const validated = new Map();
-  const answerCounts = new Map();
-  for (const p of room.players.values()) {
-    const perCategory = {};
-    for (const category of CATEGORIES) {
-      const answer = p.submitted ? String(p.answers?.[category] || "").trim() : "";
-      const result = validateAnswer(category, answer, room.letter);
-      perCategory[category] = { answer, ...result };
-      if (result.status === "valid") {
-        const key = `${category}:${result.canonical}`;
-        answerCounts.set(key, (answerCounts.get(key) || 0) + 1);
-      }
+function scoreRound(room, reason) {
+  const validated = room.validated;
+  const counts = new Map();
+  for (const perCategory of validated.values()) for (const item of Object.values(perCategory)) {
+    if (item.status === "valid") {
+      const key = `${item.category}:${item.canonical}`;
+      counts.set(key, (counts.get(key) || 0) + 1);
     }
-    validated.set(p.id, perCategory);
   }
-
+  const firstSubmitter = [...room.players.values()].filter(p => p.submittedAt).sort((a,b) => a.submittedAt-b.submittedAt)[0];
+  const longestByCategory = new Map();
+  for (const [pid, perCategory] of validated) for (const [category, item] of Object.entries(perCategory)) {
+    if (item.status !== "valid") continue;
+    const length = [...item.answer.replace(/\s/g, "")].length;
+    const current = longestByCategory.get(category);
+    if (!current || length > current.length) longestByCategory.set(category, { length, ids: [pid] });
+    else if (length === current.length) current.ids.push(pid);
+  }
   const scores = [];
   for (const p of room.players.values()) {
     let roundPoints = 0;
     const breakdown = {};
     for (const category of CATEGORIES) {
       const item = validated.get(p.id)[category];
-      let points = 0;
-      if (item.status === "valid") {
-        const key = `${category}:${item.canonical}`;
-        points = answerCounts.get(key) === 1 ? 10 : 5;
-      }
-      breakdown[category] = { ...item, points };
+      const key = `${category}:${item.canonical}`;
+      let points = item.status === "valid" ? (counts.get(key) === 1 ? 10 : 5) : 0;
+      const speedBonus = firstSubmitter?.id === p.id ? 5 : 0;
+      const longest = longestByCategory.get(category);
+      const wordBonus = item.status === "valid" && longest?.ids.includes(p.id) ? 5 : 0;
+      points += wordBonus;
+      breakdown[category] = { ...item, points, wordBonus };
       roundPoints += points;
     }
+    const speedBonus = firstSubmitter?.id === p.id ? 5 : 0;
+    roundPoints += speedBonus;
     p.score += roundPoints;
-    scores.push({ playerId: p.id, name: p.name, roundPoints, total: p.score, breakdown });
+    scores.push({ playerId: p.id, name: p.name, roundPoints, total: p.score, speedBonus, breakdown });
   }
-  scores.sort((a, b) => b.total - a.total);
-  room.results = { reason, scores, validationVersion: lexiconData.version };
-  room.phase = "results";
-  room.deadline = null;
+  scores.sort((a,b) => b.total-a.total);
+  room.results = { reason, scores, validationVersion: lexiconData.version, speedWinnerId: firstSubmitter?.id || null };
+  room.phase = "results"; room.deadline = null; room.voteItems = [];
   sync(room);
-  broadcast(room, "notice", { message: reason === "stop" ? "Alguém carregou em STOP!" : "O tempo terminou!" });
+  broadcast(room, "notice", { message: "Ronda apurada! Pontuação atualizada." });
+}
+function closeRound(room, reason) {
+  if (room.phase !== "playing") return;
+  if (room.roundTimer) clearTimeout(room.roundTimer);
+  const validated = new Map();
+  const reviewGroups = new Map();
+  for (const p of room.players.values()) {
+    const perCategory = {};
+    for (const category of CATEGORIES) {
+      const answer = p.submitted ? String(p.answers?.[category] || "").trim() : "";
+      const result = validateAnswer(category, answer, room.letter);
+      const item = { answer, category, ...result };
+      perCategory[category] = item;
+      if (result.status === "review") {
+        const key = `${category}:${result.canonical}`;
+        if (!reviewGroups.has(key)) reviewGroups.set(key, { id: randomUUID(), category, answer, canonical: result.canonical, authorIds: [], votes: {} });
+        reviewGroups.get(key).authorIds.push(p.id);
+      }
+    }
+    validated.set(p.id, perCategory);
+  }
+  // An unknown answer submitted by multiple players is accepted automatically.
+  for (const group of reviewGroups.values()) {
+    if (group.authorIds.length > 1) {
+      for (const pid of group.authorIds) {
+        const item = validated.get(pid)[group.category];
+        item.status = "valid"; item.reason = "Aceite automaticamente: repetida por mais de um jogador.";
+      }
+    }
+  }
+  const pending = [...reviewGroups.values()].filter(g => g.authorIds.length === 1);
+  room.validated = validated;
+  if (pending.length) {
+    room.voteItems = pending;
+    room.phase = "voting";
+    room.voteDeadline = Date.now() + 60000;
+    room.voteTimer = setTimeout(() => finalizeVotes(room), 60000);
+    sync(room);
+    broadcast(room, "notice", { message: "Há palavras para votação. Decide se são válidas!" });
+  } else scoreRound(room, reason);
+}
+function finalizeVotes(room) {
+  if (room.phase !== "voting") return;
+  if (room.voteTimer) clearTimeout(room.voteTimer);
+  for (const item of room.voteItems) {
+    const yes = Object.values(item.votes).filter(v => v === "yes").length;
+    const no = Object.values(item.votes).filter(v => v === "no").length;
+    let accepted = yes > no;
+    if (yes === no) {
+      const hostIsAuthor = item.authorIds.includes(room.hostId);
+      accepted = !hostIsAuthor && item.votes[room.hostId] === "yes";
+    }
+    const target = room.validated.get(item.authorIds[0])?.[item.category];
+    if (target) {
+      target.status = accepted ? "valid" : "invalid";
+      target.reason = accepted ? "Aceite pela votação dos participantes." : "Rejeitada pela votação dos participantes.";
+    }
+  }
+  scoreRound(room, "voted");
 }
 
 function handleMessage(socket, raw, session) {
@@ -139,7 +201,7 @@ function handleMessage(socket, raw, session) {
     const room = {
       code, hostId: id, phase: "lobby", letter: null, round: 0,
       deadline: null, roundTimer: null, cleanupTimer: null,
-      usedLetters: [], players: new Map(), results: null
+      usedLetters: [], players: new Map(), results: null, voteItems: [], validated: null, voteTimer: null
     };
     room.players.set(id, { id, name, reconnectToken, socket, connected: true, submitted: false, answers: {}, score: 0 });
     rooms.set(code, room);
@@ -216,12 +278,40 @@ function handleMessage(socket, raw, session) {
     }
     player.answers = answers;
     player.submitted = true;
+    player.submittedAt = Date.now();
     if (action === "stop") closeRound(room, "stop");
     else {
       sync(room);
       const activePlayers = [...room.players.values()].filter(p => p.connected);
       if (activePlayers.length && activePlayers.every(p => p.submitted)) closeRound(room, "all_submitted");
     }
+    return;
+  }
+
+
+  if (action === "vote") {
+    if (room.phase !== "voting") return fail(socket, "Não há votação ativa.");
+    const item = room.voteItems.find(v => v.id === String(msg.itemId || ""));
+    if (!item) return fail(socket, "Esta palavra já não está em votação.");
+    if (!["yes", "no"].includes(msg.choice)) return fail(socket, "Voto inválido.");
+    if (item.votes[player.id]) return fail(socket, "Já votaste nesta palavra.");
+    item.votes[player.id] = msg.choice;
+    const allVoted = room.voteItems.every(v => Object.keys(v.votes).length >= room.players.size);
+    sync(room);
+    if (allVoted) finalizeVotes(room);
+    return;
+  }
+
+  if (action === "finish") {
+    if (room.hostId !== player.id) return fail(socket, "Só o anfitrião pode finalizar a jogatina.");
+    if (room.roundTimer) clearTimeout(room.roundTimer);
+    if (room.voteTimer) clearTimeout(room.voteTimer);
+    room.phase = "finished";
+    room.deadline = null;
+    const finalScores = [...room.players.values()].map(p => ({ playerId: p.id, name: p.name, total: p.score })).sort((a,b) => b.total-a.total);
+    room.finalScores = finalScores;
+    sync(room);
+    broadcast(room, "notice", { message: "O anfitrião finalizou a jogatina." });
     return;
   }
 
