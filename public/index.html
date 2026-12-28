@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ff9fc9">
+  <title>Adedanha Party — Multiplayer</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="bg-shape shape-one"></div><div class="bg-shape shape-two"></div>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Adedanha Party início"><span class="brand-mark">A!</span><span>ADEDANHA<br><small>PARTY</small></span></a>
+      <div class="online-pill"><i></i> JOGO MULTIPLAYER</div>
+    </header>
+
+    <section id="homeView" class="view">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">🎉 CHAMA A FAMÍLIA E OS AMIGOS</span>
+          <h1>Quem é o mais<br><em>rápido</em> no alfabeto?</h1>
+          <p>Cria uma sala, partilha o código e começa uma partida de Adedanha em tempo real!</p>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="sunburst">✦</div><div class="big-letter">A</div><div class="art-tag">STOP! ✋</div><div class="mini-star star-a">★</div><div class="mini-star star-b">✦</div></div>
+      </div>
+      <div class="entry-grid">
+        <article class="panel create-panel">
+          <div class="panel-icon pink">＋</div><h2>Criar uma sala</h2><p>Tu és o anfitrião e controlas o início das rondas.</p>
+          <label for="hostName">O teu nome</label><input id="hostName" maxlength="18" placeholder="Ex.: Sophia" autocomplete="nickname">
+          <button id="createBtn" class="btn btn-primary">Criar sala <span>→</span></button>
+        </article>
+        <article class="panel join-panel">
+          <div class="panel-icon yellow">🚪</div><h2>Entrar numa sala</h2><p>Já tens um código? Entra na partida dos teus amigos.</p>
+          <label for="joinName">O teu nome</label><input id="joinName" maxlength="18" placeholder="Como te chamam?" autocomplete="nickname">
+          <label for="roomCode">Código da sala</label><input id="roomCode" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off">
+          <button id="joinBtn" class="btn btn-dark">Entrar na sala <span>→</span></button>
+        </article>
+      </div>
+      <p class="tiny-note">🌈 Grátis para jogar • Sem instalar nada • Funciona no telemóvel e computador</p>
+    </section>
+
+    <section id="roomView" class="view hidden">
+      <div class="room-heading">
+        <div><span class="eyebrow">A TUA SALA</span><h1 id="roomTitle">Sala de jogo</h1><p id="roomSubtitle">À espera dos jogadores…</p></div>
+        <div class="room-code-box"><small>CÓDIGO DA SALA</small><strong id="roomCodeDisplay">------</strong><button id="copyCodeBtn" class="copy-btn">Copiar convite ↗</button></div>
+      </div>
+      <div class="room-layout">
+        <section class="panel players-panel">
+          <div class="section-title"><h2>👋 Jogadores</h2><span id="playerCount" class="count-pill">0/24</span></div>
+          <div id="playersList" class="players-list"></div>
+          <div id="hostControls" class="host-controls">
+            <div class="tip">💡 <span>Quando todos estiverem prontos, começa a diversão!</span></div>
+            <button id="startBtn" class="btn btn-primary btn-large">Começar partida <span>🎲</span></button>
+          </div>
+          <div id="waitingHost" class="tip hidden">⏳ O anfitrião vai começar a partida em breve…</div>
+        </section>
+        <aside class="panel rules-panel">
+          <div class="panel-icon purple">📜</div><h2>Como jogar</h2>
+          <ol><li>O jogo sorteia uma letra.</li><li>Preenche uma palavra em cada categoria.</li><li>Carrega em <b>STOP!</b> quando terminares.</li><li>Ganha pontos com respostas únicas!</li></ol>
+          <div class="rule-points"><b>10 pontos</b><span>Resposta única</span><b>5 pontos</b><span>Resposta repetida</span><b>0 pontos</b><span>Sem resposta</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="gameView" class="view hidden">
+      <div class="game-top">
+        <div><span class="eyebrow" id="roundLabel">RONDA 1</span><h1>Letra da vez!</h1></div>
+        <div class="timer-card"><span>⏱ TEMPO</span><strong id="timer">01:30</strong></div>
+      </div>
+      <div class="letter-banner"><div class="letter-orbit">✦</div><span id="gameLetter">A</span><div class="letter-caption">A TUA LETRA É</div></div>
+      <div class="game-meta"><span>✏️ Escreve uma resposta para cada categoria</span><span id="submittedCount">0 entregues</span></div>
+      <form id="answersForm" class="answer-grid"></form>
+      <div class="submit-row"><p id="gameMessage">Sê rápido, mas pensa bem! 🚀</p><div class="submit-actions"><button id="submitBtn" type="submit" form="answersForm" class="btn btn-primary">Entregar respostas ✓</button><button id="stopBtn" type="button" class="btn btn-stop">STOP! ✋</button></div></div>
+      <div id="spectatorNotice" class="tip hidden">As tuas respostas foram entregues. Aguarda pelos restantes jogadores!</div>
+    </section>
+
+    <section id="resultsView" class="view hidden">
+      <div class="results-hero"><span class="eyebrow">FIM DA RONDA</span><h1>Hora de contar os pontos! 🎉</h1><p id="resultsReason">A ronda terminou.</p></div>
+      <div class="results-layout">
+        <section class="panel score-panel"><div class="section-title"><h2>🏆 Classificação</h2><span class="count-pill">TOTAL</span></div><div id="scoreList"></div></section>
+        <section class="panel answers-panel"><h2>📝 Respostas da ronda</h2><div id="answersReview"></div></section>
+      </div>
+      <div class="results-footer"><p id="nextRoundHint">Prontos para a próxima?</p><button id="nextBtn" class="btn btn-primary">Próxima ronda <span>→</span></button><button id="backLobbyBtn" class="btn btn-dark hidden">Voltar à sala</button></div>
+    </section>
+
+    <footer><span>🌈 ADEDANHA PARTY</span><span>Feito para jogar junto.</span></footer>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

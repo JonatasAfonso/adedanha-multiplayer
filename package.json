@@ -1,0 +1,16 @@
+{
+  "name": "adedanha-multiplayer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "start": "netlify dev"
+  },
+  "dependencies": {
+    "@netlify/server": "*"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.17.0"
+  }
+}
