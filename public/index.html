@@ -62,6 +62,18 @@
         <div id="leaderboardList" class="leaderboard-list"><p class="tiny-note">A carregar classificação…</p></div>
         <button id="refreshLeaderboardBtn" class="copy-btn" type="button" data-i18n="refreshRanking">Atualizar ranking</button>
       </section>
+      <section id="socialPanel" class="panel social-panel">
+        <div class="section-title"><div><span class="eyebrow" data-i18n="socialEyebrow">JOGUE COM A GALERA</span><h2 data-i18n="socialTitle">🤝 Comunidade</h2></div></div>
+        <div class="social-tools">
+          <div class="social-search"><label for="publicProfileUsername" data-i18n="findPlayer">Encontrar jogador por username</label><div class="inline-search"><input id="publicProfileUsername" maxlength="18" placeholder="jogador_123"><button id="findProfileBtn" class="btn btn-dark" type="button" data-i18n="findPlayerBtn">Buscar</button></div></div>
+          <div class="social-search"><label for="compareUsername" data-i18n="comparePlayer">Comparar com um amigo</label><div class="inline-search"><input id="compareUsername" maxlength="18" placeholder="username do amigo"><button id="comparePlayerBtn" class="btn btn-primary" type="button" data-i18n="compareBtn">Comparar</button></div></div>
+        </div>
+        <div id="publicProfileResult" class="public-profile-result" aria-live="polite"></div><div id="comparisonResult" class="comparison-result" aria-live="polite"></div>
+        <div class="challenge-area"><h3 data-i18n="challengesTitle">⚔️ Desafios entre amigos</h3>
+        <div class="inline-search"><input id="challengeUsername" maxlength="18" placeholder="username do amigo"><button id="sendChallengeBtn" class="btn btn-primary" type="button" data-i18n="sendChallenge">Enviar desafio</button></div>
+        <div id="challengeList" class="challenge-list"></div></div>
+        <div class="friend-ranking"><h3 data-i18n="friendsRanking">🏅 Ranking entre amigos</h3><div id="friendRankingList" class="friend-ranking-list"></div></div>
+      </section>
       <p class="tiny-note" data-i18n="footerTag">🌈 Grátis para jogar • Sem instalar nada • Funciona no telemóvel e computador</p>
     </section>
 
@@ -156,9 +168,20 @@
         <input id="profileDisplayName" maxlength="24">
         <label data-i18n="avatarLabel">Avatar</label>
         <div class="avatar-choices" id="avatarChoices">
-          <button type="button" data-avatar="🎮">🎮</button><button type="button" data-avatar="🦊">🦊</button><button type="button" data-avatar="🐼">🐼</button><button type="button" data-avatar="🐸">🐸</button><button type="button" data-avatar="🦄">🦄</button><button type="button" data-avatar="🐯">🐯</button><button type="button" data-avatar="🐨">🐨</button><button type="button" data-avatar="🐙">🐙</button><button type="button" data-avatar="🐻">🐻</button><button type="button" data-avatar="🐰">🐰</button><button type="button" data-avatar="🐵">🐵</button><button type="button" data-avatar="🐱">🐱</button>
+          <button type="button" data-avatar="🎮">🎮</button><button type="button" data-avatar="🦊">🦊</button><button type="button" data-avatar="🐼">🐼</button><button type="button" data-avatar="🐸">🐸</button><button type="button" data-avatar="🦄">🦄</button><button type="button" data-avatar="🐯">🐯</button><button type="button" data-avatar="🐨">🐨</button><button type="button" data-avatar="🐙">🐙</button><button type="button" data-avatar="🐻">🐻</button><button type="button" data-avatar="🐰">🐰</button><button type="button" data-avatar="🐵">🐵</button><button type="button" data-avatar="🐱">🐱</button><button type="button" data-avatar="🐲">🐲</button><button type="button" data-avatar="🦁">🦁</button><button type="button" data-avatar="🐧">🐧</button><button type="button" data-avatar="🐝">🐝</button><button type="button" data-avatar="🦖">🦖</button><button type="button" data-avatar="🐬">🐬</button><button type="button" data-avatar="🦉">🦉</button><button type="button" data-avatar="🦋">🦋</button>
+        </div>
+        <label data-i18n="profileTheme">Tema do cartão</label>
+        <div class="theme-choices" id="themeChoices">
+          <button type="button" data-theme="violet"><span class="theme-dot violet"></span><span data-i18n="themeViolet">Violeta</span></button>
+          <button type="button" data-theme="sunshine"><span class="theme-dot sunshine"></span><span data-i18n="themeSunshine">Sol</span></button>
+          <button type="button" data-theme="mint"><span class="theme-dot mint"></span><span data-i18n="themeMint">Menta</span></button>
+          <button type="button" data-theme="rose"><span class="theme-dot rose"></span><span data-i18n="themeRose">Rosa</span></button>
         </div>
         <p id="profileStats" class="tiny-note"></p>
+        <div class="profile-summary-grid" id="profileSummary"></div>
+        <h3 data-i18n="achievementsTitle">Conquistas</h3><div id="achievementList" class="achievement-list"></div>
+        <h3 data-i18n="historyTitle">Histórico de partidas</h3><div id="matchHistory" class="match-history"></div>
+        <button id="shareProfileBtn" class="copy-btn" type="button" data-i18n="shareProfile">Copiar link do meu perfil</button>
         <button id="saveProfileBtn" class="btn btn-primary" type="button" data-i18n="saveProfile">Guardar perfil</button>
       </section>
 

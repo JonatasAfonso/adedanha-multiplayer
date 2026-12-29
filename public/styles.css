@@ -58,3 +58,40 @@
 .avatar-choices button{border:1.5px solid var(--line);background:#fff;border-radius:12px;width:42px;height:42px;font-size:22px;cursor:pointer}
 .avatar-choices button.selected{border-color:#9582e2;background:#f1edff;box-shadow:0 0 0 2px #9582e222}
 @media(max-width:500px){.leaderboard-panel .section-title{align-items:flex-start;flex-direction:column}.leaderboard-panel select{width:100%}.leaderboard-row{grid-template-columns:28px 34px minmax(0,1fr) auto;gap:8px}.leaderboard-row .points{font-size:13px}}
+
+/* Incremento 6 — estatísticas, conquistas e histórico */
+.profile-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 20px}
+.profile-stat-card{background:#f8f6fc;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:center}
+.profile-stat-card strong{display:block;font-size:22px;font-weight:1000;color:var(--ink)}
+.profile-stat-card small{display:block;color:var(--muted);font-size:10px;font-weight:800;margin-top:3px}
+.achievement-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 20px}
+.achievement-item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:13px;opacity:.48;background:#fff}
+.achievement-item.unlocked{opacity:1;background:#fbf9ff;border-color:#e4dcfb}
+.achievement-icon{font-size:24px}
+.achievement-item strong{display:block;font-size:11px}.achievement-item small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.match-history{display:grid;gap:8px;margin:10px 0 18px;max-height:300px;overflow:auto}
+.history-item{padding:11px 12px;border:1px solid var(--line);border-radius:12px}
+.history-main{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.history-main>strong:first-child{font-size:12px}
+.history-item>small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+@media(max-width:500px){.profile-summary-grid{gap:6px}.profile-stat-card{padding:9px 5px}.profile-stat-card strong{font-size:18px}.achievement-list{grid-template-columns:1fr}}
+
+/* Incremento 7 — personalização social */
+.social-panel{max-width:900px;margin:22px auto 20px}.social-tools{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.social-search label{display:block;font-size:12px;font-weight:900;margin:8px 0}.inline-search{display:flex;gap:8px}.inline-search input{min-width:0;flex:1}.inline-search .btn{white-space:nowrap;padding:10px 14px}
+.public-profile-result,.comparison-result{margin-top:14px}.public-player-card{border:1px solid var(--line);border-radius:18px;padding:18px;background:linear-gradient(135deg,#f3efff,#fff)}
+.public-player-card.theme-sunshine{background:linear-gradient(135deg,#fff3bd,#fff)}.public-player-card.theme-mint{background:linear-gradient(135deg,#d9f7e9,#fff)}.public-player-card.theme-rose{background:linear-gradient(135deg,#ffe0eb,#fff)}
+.public-player-head{display:flex;align-items:center;gap:12px}.public-player-avatar{width:58px;height:58px;display:grid;place-items:center;background:#ffffffb8;border-radius:17px;font-size:34px}
+.public-player-head strong{display:block;font-size:18px}.public-player-head small{color:var(--muted)}.public-player-card h3{font-size:13px;margin:16px 0 10px}
+.public-player-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.public-player-stats>div{background:#ffffffb8;border-radius:12px;padding:10px;text-align:center}.public-player-stats strong{display:block;font-size:18px}.public-player-stats small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.theme-choices{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.theme-choices button{display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:800;cursor:pointer}.theme-choices button.selected{border-color:#9582e2;background:#f5f1ff}
+.theme-dot{width:15px;height:15px;border-radius:50%}.theme-dot.violet{background:#a78bfa}.theme-dot.sunshine{background:#facc15}.theme-dot.mint{background:#6ee7b7}.theme-dot.rose{background:#f9a8d4}
+.comparison-result h3{font-size:14px}.comparison-table{border:1px solid var(--line);border-radius:14px;overflow:hidden}.comparison-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:12px}.comparison-row:last-child{border-bottom:0}.comparison-header{background:#f5f1ff;font-weight:900}
+@media(max-width:650px){.social-tools{grid-template-columns:1fr}.public-player-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.inline-search .btn{padding:9px 10px}}
+
+.challenge-area,.friend-ranking{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.challenge-area h3,.friend-ranking h3{font-size:14px;margin:0 0 10px}
+.challenge-list,.friend-ranking-list{display:grid;gap:8px;margin-top:10px}
+.challenge-row,.friend-rank-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:12px}
+.challenge-actions{display:flex;gap:6px;flex-wrap:wrap}
+.friend-rank-row strong{white-space:nowrap}

@@ -214,3 +214,32 @@ Aplicar as migrações em ordem: `202612290001_initial_schema.sql` e, depois, `2
 - O ranking usa `weekly_leaderboard`: apenas partidas concluídas; públicas e privadas têm o mesmo peso; convidados não entram.
 - A migração `202612290005_profile_leaderboard.sql` soma pontos acumulados uma única vez quando o registo do jogador passa a concluído.
 - Aplicar esta migração depois das migrações anteriores. O frontend consulta o Supabase com a chave pública; as atualizações de perfil são protegidas por RLS.
+
+
+## Incremento 6 — histórico e conquistas
+
+- O perfil apresenta estatísticas: partidas concluídas, vitórias e melhor pontuação.
+- Histórico com data, tipo de partida, rondas, pontuação e colocação.
+- Conquistas calculadas a partir do histórico: primeira partida, 5/10 partidas, primeira vitória, 5 vitórias e 1.000 pontos acumulados.
+- A view `player_match_history` considera apenas partidas concluídas e calcula a colocação por partida. Não é necessário armazenar conquistas individualmente: são derivadas de resultados persistidos.
+- Aplicar `202612290006_match_history_achievements.sql` depois das migrações anteriores.
+
+
+## Incremento 7 — personalização e experiência social
+
+- 22 avatares emoji e 4 temas de cartão (violeta, sol, menta e rosa).
+- Link público de perfil partilhável através de `?player=username`.
+- Pesquisa de perfis por username.
+- Comparação de pontos, partidas concluídas, vitórias e melhor pontuação com outro jogador (requer login).
+- A view `public_player_cards` disponibiliza apenas campos de apresentação e estatísticas agregadas, sem e-mail, códigos de sala ou histórico detalhado.
+- Aplicar `202612290007_social_profiles.sql` depois das migrações anteriores.
+
+
+## Incremento 8 — desafios e competição entre amigos
+
+- Jogadores autenticados podem enviar desafios por username.
+- O destinatário recebe o desafio na área Comunidade e pode aceitar ou recusar.
+- Desafios pendentes duplicados entre o mesmo par são bloqueados por índice único.
+- A aceitação cria a relação social para o ranking entre amigos; os pontos são obtidos do cartão público agregado.
+- O fluxo de desafio não cria automaticamente uma sala nem envia notificações push/e-mail: após aceitar, os jogadores combinam a sala pelo código. Notificações em tempo real ficam para uma etapa posterior.
+- Aplicar `202612290008_friend_challenges.sql` depois das migrações anteriores.
