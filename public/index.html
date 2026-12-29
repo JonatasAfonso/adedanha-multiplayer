@@ -73,6 +73,17 @@
         <div class="inline-search"><input id="challengeUsername" maxlength="18" placeholder="username do amigo"><button id="sendChallengeBtn" class="btn btn-primary" type="button" data-i18n="sendChallenge">Enviar desafio</button></div>
         <div id="challengeList" class="challenge-list"></div></div>
         <div class="friend-ranking"><h3 data-i18n="friendsRanking">🏅 Ranking entre amigos</h3><div id="friendRankingList" class="friend-ranking-list"></div></div>
+        <div class="increment9-grid">
+          <section class="challenge-area"><h3 data-i18n="notificationsTitle">🔔 Notificações</h3><div id="notificationList" class="notification-list" aria-live="polite"></div></section>
+          <section class="challenge-area"><h3 data-i18n="scheduleTitle">📅 Agendar partida</h3>
+            <label for="scheduleFriend" data-i18n="scheduleFriend">Convidar amigo (username)</label>
+            <input id="scheduleFriend" maxlength="18" placeholder="username do amigo">
+            <label for="scheduleWhen" data-i18n="scheduleWhen">Data e hora</label>
+            <input id="scheduleWhen" type="datetime-local">
+            <button id="scheduleBtn" class="btn btn-primary" type="button" data-i18n="scheduleBtn">Agendar</button>
+            <h4 data-i18n="scheduledTitle">Próximas partidas</h4><div id="scheduledList" class="notification-list"></div>
+          </section>
+        </div>
       </section>
       <p class="tiny-note" data-i18n="footerTag">🌈 Grátis para jogar • Sem instalar nada • Funciona no telemóvel e computador</p>
     </section>
@@ -80,7 +91,7 @@
     <section id="roomView" class="view hidden">
       <div class="room-heading">
         <div><span class="eyebrow">A TUA SALA</span><h1 id="roomTitle">Sala de jogo</h1><p id="roomSubtitle">À espera dos jogadores…</p></div>
-        <div class="room-code-box"><small>CÓDIGO DA SALA</small><strong id="roomCodeDisplay">------</strong><button id="copyCodeBtn" class="copy-btn">Copiar convite ↗</button></div>
+        <div class="room-code-box"><small>CÓDIGO DA SALA</small><strong id="roomCodeDisplay">------</strong><button id="copyCodeBtn" class="copy-btn">Copiar convite ↗</button><button id="inviteFriendsBtn" class="copy-btn" type="button">Convidar amigos</button></div>
       </div>
       <div class="room-layout">
         <section class="panel players-panel">

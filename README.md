@@ -243,3 +243,27 @@ Aplicar as migrações em ordem: `202612290001_initial_schema.sql` e, depois, `2
 - A aceitação cria a relação social para o ranking entre amigos; os pontos são obtidos do cartão público agregado.
 - O fluxo de desafio não cria automaticamente uma sala nem envia notificações push/e-mail: após aceitar, os jogadores combinam a sala pelo código. Notificações em tempo real ficam para uma etapa posterior.
 - Aplicar `202612290008_friend_challenges.sql` depois das migrações anteriores.
+
+
+## v4.0 — Incremento 9: convites, notificações em tempo real e partidas agendadas
+
+### Incluído
+- Ao enviar um desafio, o destinatário recebe uma notificação persistente.
+- A resposta a um desafio também gera uma notificação para quem o enviou.
+- O Supabase Realtime acompanha notificações, desafios recebidos e atualizações das partidas agendadas.
+- Na sala, um jogador autenticado pode enviar convites aos amigos com relação aceite. O convite inclui o código da sala; o destinatário pode preencher o código e entrar.
+- É possível agendar uma partida com um amigo, definindo data/hora local, idioma, número de rondas e visibilidade.
+- O destinatário pode aceitar ou recusar o agendamento. As partidas agendadas aparecem na lista dos participantes.
+
+### Aplicação da migração
+Executa `supabase/migrations/202612290009_realtime_scheduling.sql` no SQL Editor do Supabase, depois das migrações anteriores.
+
+Confirma em **Database → Replication** que `notifications`, `friend_challenges` e `scheduled_matches` estão incluídas na publicação `supabase_realtime`. A migração tenta adicioná-las automaticamente quando a publicação existe; confirma no painel após executar.
+
+### Limites desta entrega
+- O convite de sala é uma notificação in-app com código; não envia e-mail, push notification ou SMS.
+- O link/código abre o formulário de entrada, mas o utilizador ainda confirma a entrada no botão.
+- O agendamento regista o compromisso e a resposta; não inicia automaticamente uma sala na hora marcada, não cria lembretes push e não sincroniza com calendários externos.
+- A hora é convertida do fuso horário local do navegador para UTC no armazenamento.
+- O estado das salas continua em memória no Netlify Server. Um reinício pode perder uma sala, mesmo que o convite ou o agendamento permaneça na base de dados.
+- As notificações e o Realtime dependem de Supabase configurado, migrações aplicadas e sessão autenticada.

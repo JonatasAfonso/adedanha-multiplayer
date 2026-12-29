@@ -12,7 +12,7 @@
   };
   const labelsFor = room => categoryLabels[room?.language || "pt-BR"] || categoryLabels["pt-BR"];
   const textFor = room => uiText[room?.language || "pt-BR"] || uiText["pt-BR"];
-  const translations = {"pt-BR": {"online": "JOGO MULTIPLAYER", "eyebrow": "🎉 CHAME A FAMÍLIA E OS AMIGOS", "heroTitle": "Quem é o mais<br><em>rápido</em> no alfabeto?", "heroDesc": "Crie uma sala, compartilhe o código e comece uma partida de Adedanha em tempo real!", "createTitle": "Criar uma sala", "createDesc": "Você é o anfitrião e controla o início das rodadas.", "yourName": "Seu nome", "rounds": "Número máximo de rodadas", "matchType": "Tipo de partida", "private": "Privada", "public": "Pública", "create": "Criar sala", "joinTitle": "Entrar numa sala", "joinDesc": "Já tem um código? Entre na partida dos seus amigos.", "joinName": "Seu nome", "roomCode": "Código da sala", "join": "Entrar na sala", "footerTag": "🌈 Grátis para jogar • Sem instalar nada • Funciona no celular e computador", "account": "Conta de jogador", "accountIntro": "Crie uma conta gratuita para ter um perfil permanente e participar do ranking semanal.", "username": "Nome de usuário", "displayName": "Nome público", "email": "E-mail", "password": "Senha", "authGuest": "Você pode continuar como convidado em uma partida privada.", "accountButton": "Conta", "roundSuffix": "rodadas", "roomLanguage": "Idioma da partida", "weeklyEyebrow": "RANKING GLOBAL", "weeklyTitle": "🏆 Ranking semanal", "weeklyInfo": "Partidas públicas e privadas concluídas. Apenas jogadores com conta.", "refreshRanking": "Atualizar ranking", "profileTitle": "O meu perfil", "avatarLabel": "Avatar", "saveProfile": "Guardar perfil", "matchesLabel": "partidas", "pointsLabel": "pontos", "noRanking": "Ainda não há resultados nesta semana.", "loginRanking": "Entre na sua conta para participar do ranking semanal.", "achievementsTitle": "Conquistas", "historyTitle": "Histórico de partidas", "playedLabel": "Partidas", "winsLabel": "Vitórias", "bestScoreLabel": "Melhor pontuação", "achievementFirstMatch": "Primeira partida", "achievementFirstMatchDesc": "Concluiu a primeira partida.", "achievementFiveMatches": "Presença constante", "achievementFiveMatchesDesc": "Concluiu 5 partidas.", "achievementTenMatches": "Veterano", "achievementTenMatchesDesc": "Concluiu 10 partidas.", "achievementFirstWin": "Primeira vitória", "achievementFirstWinDesc": "Venceu uma partida.", "achievementFiveWins": "Campeão recorrente", "achievementFiveWinsDesc": "Venceu 5 partidas.", "achievementThousand": "Mil pontos", "achievementThousandDesc": "Acumulou 1.000 pontos.", "noAchievements": "Continue jogando para desbloquear conquistas.", "noHistory": "Ainda não concluiu nenhuma partida.", "won": "Vitória", "lost": "Participação", "draw": "Empate", "roundsPlayed": "rodadas", "matchPublic": "Pública", "matchPrivate": "Privada", "socialEyebrow": "JOGUE COM A GALERA", "socialTitle": "🤝 Comunidade", "findPlayer": "Encontrar jogador por username", "findPlayerBtn": "Buscar", "comparePlayer": "Comparar com um amigo", "compareBtn": "Comparar", "profileTheme": "Tema do cartão", "themeViolet": "Violeta", "themeSunshine": "Sol", "themeMint": "Menta", "themeRose": "Rosa", "shareProfile": "Copiar link do meu perfil", "profileNotFound": "Jogador não encontrado.", "profilePublic": "Perfil público", "publicMatches": "Partidas", "publicWins": "Vitórias", "publicPoints": "Pontos", "publicBest": "Melhor pontuação", "publicWinRate": "Taxa de vitória", "comparisonTitle": "Comparação entre jogadores", "you": "Você", "friend": "Amigo", "profileLinkCopied": "Link do perfil copiado!", "challengesTitle": "⚔️ Desafios entre amigos", "sendChallenge": "Enviar desafio", "friendsRanking": "🏅 Ranking entre amigos", "challengeSent": "Desafio enviado!", "challengeIncoming": "Desafio recebido", "challengeOutgoing": "Desafio enviado", "acceptChallenge": "Aceitar", "declineChallenge": "Recusar", "challengeAccepted": "Desafio aceite. Combina a sala com o teu amigo e começa a partida!", "challengeDeclined": "Desafio recusado.", "challengeNoItems": "Ainda não tens desafios.", "friendsEmpty": "Adiciona amigos enviando desafios para veres o ranking.", "challengeSelf": "Não podes desafiar a tua própria conta."}, "en-US": {"online": "MULTIPLAYER GAME", "eyebrow": "🎉 GATHER FAMILY AND FRIENDS", "heroTitle": "Who is the<br><em>fastest</em> with the alphabet?", "heroDesc": "Create a room, share the code and start a real-time Adedanha game!", "createTitle": "Create a room", "createDesc": "You are the host and control when rounds begin.", "yourName": "Your name", "rounds": "Maximum rounds", "matchType": "Match type", "private": "Private", "public": "Public", "create": "Create room", "joinTitle": "Join a room", "joinDesc": "Have a code? Join your friends' game.", "joinName": "Your name", "roomCode": "Room code", "join": "Join room", "footerTag": "🌈 Free to play • No installation • Works on mobile and desktop", "account": "Player account", "accountIntro": "Create a free account for a permanent profile and weekly leaderboard access.", "username": "Username", "displayName": "Display name", "email": "Email", "password": "Password", "authGuest": "You can continue as a guest in a private match.", "accountButton": "Account", "roundSuffix": "rounds", "roomLanguage": "Game language", "weeklyEyebrow": "GLOBAL LEADERBOARD", "weeklyTitle": "🏆 Weekly leaderboard", "weeklyInfo": "Completed public and private matches. Registered players only.", "refreshRanking": "Refresh leaderboard", "profileTitle": "My profile", "avatarLabel": "Avatar", "saveProfile": "Save profile", "matchesLabel": "matches", "pointsLabel": "points", "noRanking": "No results this week yet.", "loginRanking": "Sign in to take part in the weekly leaderboard.", "achievementsTitle": "Achievements", "historyTitle": "Match history", "playedLabel": "Matches", "winsLabel": "Wins", "bestScoreLabel": "Best score", "achievementFirstMatch": "First match", "achievementFirstMatchDesc": "Completed your first match.", "achievementFiveMatches": "Regular player", "achievementFiveMatchesDesc": "Completed 5 matches.", "achievementTenMatches": "Veteran", "achievementTenMatchesDesc": "Completed 10 matches.", "achievementFirstWin": "First win", "achievementFirstWinDesc": "Won a match.", "achievementFiveWins": "Repeat champion", "achievementFiveWinsDesc": "Won 5 matches.", "achievementThousand": "One thousand points", "achievementThousandDesc": "Earned 1,000 points.", "noAchievements": "Keep playing to unlock achievements.", "noHistory": "You haven't completed a match yet.", "won": "Won", "lost": "Played", "draw": "Draw", "roundsPlayed": "rounds", "matchPublic": "Public", "matchPrivate": "Private", "socialEyebrow": "PLAY WITH FRIENDS", "socialTitle": "🤝 Community", "findPlayer": "Find a player by username", "findPlayerBtn": "Search", "comparePlayer": "Compare with a friend", "compareBtn": "Compare", "profileTheme": "Profile card theme", "themeViolet": "Violet", "themeSunshine": "Sunshine", "themeMint": "Mint", "themeRose": "Rose", "shareProfile": "Copy my profile link", "profileNotFound": "Player not found.", "profilePublic": "Public profile", "publicMatches": "Matches", "publicWins": "Wins", "publicPoints": "Points", "publicBest": "Best score", "publicWinRate": "Win rate", "comparisonTitle": "Player comparison", "you": "You", "friend": "Friend", "profileLinkCopied": "Profile link copied!", "challengesTitle": "⚔️ Friend challenges", "sendChallenge": "Send challenge", "friendsRanking": "🏅 Friends leaderboard", "challengeSent": "Challenge sent!", "challengeIncoming": "Challenge received", "challengeOutgoing": "Challenge sent", "acceptChallenge": "Accept", "declineChallenge": "Decline", "challengeAccepted": "Challenge accepted. Arrange a room with your friend and start playing!", "challengeDeclined": "Challenge declined.", "challengeNoItems": "You have no challenges yet.", "friendsEmpty": "Add friends by sending challenges to see the leaderboard.", "challengeSelf": "You cannot challenge your own account."}};
+  const translations = {"pt-BR": {"online": "JOGO MULTIPLAYER", "eyebrow": "🎉 CHAME A FAMÍLIA E OS AMIGOS", "heroTitle": "Quem é o mais<br><em>rápido</em> no alfabeto?", "heroDesc": "Crie uma sala, compartilhe o código e comece uma partida de Adedanha em tempo real!", "createTitle": "Criar uma sala", "createDesc": "Você é o anfitrião e controla o início das rodadas.", "yourName": "Seu nome", "rounds": "Número máximo de rodadas", "matchType": "Tipo de partida", "private": "Privada", "public": "Pública", "create": "Criar sala", "joinTitle": "Entrar numa sala", "joinDesc": "Já tem um código? Entre na partida dos seus amigos.", "joinName": "Seu nome", "roomCode": "Código da sala", "join": "Entrar na sala", "footerTag": "🌈 Grátis para jogar • Sem instalar nada • Funciona no celular e computador", "account": "Conta de jogador", "accountIntro": "Crie uma conta gratuita para ter um perfil permanente e participar do ranking semanal.", "username": "Nome de usuário", "displayName": "Nome público", "email": "E-mail", "password": "Senha", "authGuest": "Você pode continuar como convidado em uma partida privada.", "accountButton": "Conta", "roundSuffix": "rodadas", "roomLanguage": "Idioma da partida", "weeklyEyebrow": "RANKING GLOBAL", "weeklyTitle": "🏆 Ranking semanal", "weeklyInfo": "Partidas públicas e privadas concluídas. Apenas jogadores com conta.", "refreshRanking": "Atualizar ranking", "profileTitle": "O meu perfil", "avatarLabel": "Avatar", "saveProfile": "Guardar perfil", "matchesLabel": "partidas", "pointsLabel": "pontos", "noRanking": "Ainda não há resultados nesta semana.", "loginRanking": "Entre na sua conta para participar do ranking semanal.", "achievementsTitle": "Conquistas", "historyTitle": "Histórico de partidas", "playedLabel": "Partidas", "winsLabel": "Vitórias", "bestScoreLabel": "Melhor pontuação", "achievementFirstMatch": "Primeira partida", "achievementFirstMatchDesc": "Concluiu a primeira partida.", "achievementFiveMatches": "Presença constante", "achievementFiveMatchesDesc": "Concluiu 5 partidas.", "achievementTenMatches": "Veterano", "achievementTenMatchesDesc": "Concluiu 10 partidas.", "achievementFirstWin": "Primeira vitória", "achievementFirstWinDesc": "Venceu uma partida.", "achievementFiveWins": "Campeão recorrente", "achievementFiveWinsDesc": "Venceu 5 partidas.", "achievementThousand": "Mil pontos", "achievementThousandDesc": "Acumulou 1.000 pontos.", "noAchievements": "Continue jogando para desbloquear conquistas.", "noHistory": "Ainda não concluiu nenhuma partida.", "won": "Vitória", "lost": "Participação", "draw": "Empate", "roundsPlayed": "rodadas", "matchPublic": "Pública", "matchPrivate": "Privada", "socialEyebrow": "JOGUE COM A GALERA", "socialTitle": "🤝 Comunidade", "findPlayer": "Encontrar jogador por username", "findPlayerBtn": "Buscar", "comparePlayer": "Comparar com um amigo", "compareBtn": "Comparar", "profileTheme": "Tema do cartão", "themeViolet": "Violeta", "themeSunshine": "Sol", "themeMint": "Menta", "themeRose": "Rosa", "shareProfile": "Copiar link do meu perfil", "profileNotFound": "Jogador não encontrado.", "profilePublic": "Perfil público", "publicMatches": "Partidas", "publicWins": "Vitórias", "publicPoints": "Pontos", "publicBest": "Melhor pontuação", "publicWinRate": "Taxa de vitória", "comparisonTitle": "Comparação entre jogadores", "you": "Você", "friend": "Amigo", "profileLinkCopied": "Link do perfil copiado!", "challengesTitle": "⚔️ Desafios entre amigos", "sendChallenge": "Enviar desafio", "friendsRanking": "🏅 Ranking entre amigos", "challengeSent": "Desafio enviado!", "challengeIncoming": "Desafio recebido", "challengeOutgoing": "Desafio enviado", "acceptChallenge": "Aceitar", "declineChallenge": "Recusar", "challengeAccepted": "Desafio aceite. Combina a sala com o teu amigo e começa a partida!", "challengeDeclined": "Desafio recusado.", "challengeNoItems": "Ainda não tens desafios.", "friendsEmpty": "Adiciona amigos enviando desafios para veres o ranking.",  "challengeSelf": "Não podes desafiar a tua própria conta.", "notificationsTitle":"🔔 Notificações", "noNotifications":"Não tens notificações novas.", "roomInvite":"Convidar amigos para esta sala", "roomInviteSent":"Convites para a sala enviados!", "scheduleTitle":"📅 Agendar partida", "scheduleWhen":"Data e hora", "scheduleFriend":"Convidar amigo (username)", "scheduleBtn":"Agendar", "scheduledTitle":"Próximas partidas", "noScheduled":"Não tens partidas agendadas.", "scheduleCreated":"Partida agendada e convite enviado!", "scheduleAccepted":"Partida aceite.", "scheduleDeclined":"Convite recusado.", "openRoom":"Abrir sala", "acceptSchedule":"Aceitar", "declineSchedule":"Recusar", "notificationRoom":"convidou-te para uma sala", "notificationChallenge":"enviou-te um desafio", "notificationSchedule":"convidou-te para uma partida agendada"}, "en-US": {"online": "MULTIPLAYER GAME", "eyebrow": "🎉 GATHER FAMILY AND FRIENDS", "heroTitle": "Who is the<br><em>fastest</em> with the alphabet?", "heroDesc": "Create a room, share the code and start a real-time Adedanha game!", "createTitle": "Create a room", "createDesc": "You are the host and control when rounds begin.", "yourName": "Your name", "rounds": "Maximum rounds", "matchType": "Match type", "private": "Private", "public": "Public", "create": "Create room", "joinTitle": "Join a room", "joinDesc": "Have a code? Join your friends' game.", "joinName": "Your name", "roomCode": "Room code", "join": "Join room", "footerTag": "🌈 Free to play • No installation • Works on mobile and desktop", "account": "Player account", "accountIntro": "Create a free account for a permanent profile and weekly leaderboard access.", "username": "Username", "displayName": "Display name", "email": "Email", "password": "Password", "authGuest": "You can continue as a guest in a private match.", "accountButton": "Account", "roundSuffix": "rounds", "roomLanguage": "Game language", "weeklyEyebrow": "GLOBAL LEADERBOARD", "weeklyTitle": "🏆 Weekly leaderboard", "weeklyInfo": "Completed public and private matches. Registered players only.", "refreshRanking": "Refresh leaderboard", "profileTitle": "My profile", "avatarLabel": "Avatar", "saveProfile": "Save profile", "matchesLabel": "matches", "pointsLabel": "points", "noRanking": "No results this week yet.", "loginRanking": "Sign in to take part in the weekly leaderboard.", "achievementsTitle": "Achievements", "historyTitle": "Match history", "playedLabel": "Matches", "winsLabel": "Wins", "bestScoreLabel": "Best score", "achievementFirstMatch": "First match", "achievementFirstMatchDesc": "Completed your first match.", "achievementFiveMatches": "Regular player", "achievementFiveMatchesDesc": "Completed 5 matches.", "achievementTenMatches": "Veteran", "achievementTenMatchesDesc": "Completed 10 matches.", "achievementFirstWin": "First win", "achievementFirstWinDesc": "Won a match.", "achievementFiveWins": "Repeat champion", "achievementFiveWinsDesc": "Won 5 matches.", "achievementThousand": "One thousand points", "achievementThousandDesc": "Earned 1,000 points.", "noAchievements": "Keep playing to unlock achievements.", "noHistory": "You haven't completed a match yet.", "won": "Won", "lost": "Played", "draw": "Draw", "roundsPlayed": "rounds", "matchPublic": "Public", "matchPrivate": "Private", "socialEyebrow": "PLAY WITH FRIENDS", "socialTitle": "🤝 Community", "findPlayer": "Find a player by username", "findPlayerBtn": "Search", "comparePlayer": "Compare with a friend", "compareBtn": "Compare", "profileTheme": "Profile card theme", "themeViolet": "Violet", "themeSunshine": "Sunshine", "themeMint": "Mint", "themeRose": "Rose", "shareProfile": "Copy my profile link", "profileNotFound": "Player not found.", "profilePublic": "Public profile", "publicMatches": "Matches", "publicWins": "Wins", "publicPoints": "Points", "publicBest": "Best score", "publicWinRate": "Win rate", "comparisonTitle": "Player comparison", "you": "You", "friend": "Friend", "profileLinkCopied": "Profile link copied!", "challengesTitle": "⚔️ Friend challenges", "sendChallenge": "Send challenge", "friendsRanking": "🏅 Friends leaderboard", "challengeSent": "Challenge sent!", "challengeIncoming": "Challenge received", "challengeOutgoing": "Challenge sent", "acceptChallenge": "Accept", "declineChallenge": "Decline", "challengeAccepted": "Challenge accepted. Arrange a room with your friend and start playing!", "challengeDeclined": "Challenge declined.", "challengeNoItems": "You have no challenges yet.", "friendsEmpty": "Add friends by sending challenges to see the leaderboard.",  "challengeSelf": "You cannot challenge your own account.", "notificationsTitle":"🔔 Notifications", "noNotifications":"You have no new notifications.", "roomInvite":"Invite friends to this room", "roomInviteSent":"Room invitations sent!", "scheduleTitle":"📅 Schedule a match", "scheduleWhen":"Date and time", "scheduleFriend":"Invite friend (username)", "scheduleBtn":"Schedule", "scheduledTitle":"Upcoming matches", "noScheduled":"You have no scheduled matches.", "scheduleCreated":"Match scheduled and invitation sent!", "scheduleAccepted":"Match accepted.", "scheduleDeclined":"Invitation declined.", "openRoom":"Open room", "acceptSchedule":"Accept", "declineSchedule":"Decline", "notificationRoom":"invited you to a room", "notificationChallenge":"sent you a challenge", "notificationSchedule":"invited you to a scheduled match"}};
   let uiLanguage = "pt-BR";
   let selectedRoomLanguage = "pt-BR";
   let selectedRounds = 10;
@@ -46,6 +46,7 @@
   let ws, currentRoom = null, playerId = null, reconnectToken = null, isHost = false;
   let timerInterval = null, toastTimer = null, latestPhase = null;
   let supabaseClient = null, authUser = null, authMode = "signup";
+  let realtimeChannel = null;
 
   function showView(id) { views.forEach(v => $(v).classList.toggle("hidden", v !== id)); }
   function toast(message) {
@@ -68,7 +69,9 @@
       supabaseClient.auth.onAuthStateChange((_event, session) => {
         authUser = session?.user || null;
         renderAuthState();
+        configureRealtime();
       });
+      configureRealtime();
     } catch (error) {
       $("authStatus").textContent = error.message || "Não foi possível iniciar a autenticação.";
     }
@@ -281,6 +284,7 @@
     if(target.id===authUser.id) return toast(translations[uiLanguage].challengeSelf);
     const {error}=await supabaseClient.from("friend_challenges").insert({sender_id:authUser.id,receiver_id:target.id,status:"pending"});
     if(error) return toast(error.code==="23505"?(uiLanguage==="en-US"?"A pending challenge already exists.":"Já existe um desafio pendente.") : error.message);
+    await createNotification(target.id,"friend_challenge",{sender_id:authUser.id,username:cachedProfile?.username||authUser.user_metadata?.username||"",display_name:cachedProfile?.display_name||authUser.user_metadata?.display_name||""});
     $("challengeUsername").value="";toast(translations[uiLanguage].challengeSent);loadChallenges();
   }
   async function loadChallenges() {
@@ -320,9 +324,95 @@
     });
   }
   async function updateChallenge(id,status) {
+    const {data:challenge}=await supabaseClient.from("friend_challenges").select("sender_id").eq("id",id).maybeSingle();
     const {error}=await supabaseClient.from("friend_challenges").update({status,responded_at:new Date().toISOString()}).eq("id",id).eq("receiver_id",authUser.id).eq("status","pending");
     if(error)return toast(error.message);
+    if(challenge?.sender_id) await createNotification(challenge.sender_id,"challenge_response",{status});
     toast(status==="accepted"?translations[uiLanguage].challengeAccepted:translations[uiLanguage].challengeDeclined);loadChallenges();
+  }
+
+
+  async function createNotification(userId, kind, payload={}) {
+    if (!authUser || !supabaseClient || !userId || userId===authUser.id) return;
+    const {error}=await supabaseClient.from("notifications").insert({user_id:userId,actor_id:authUser.id,kind,payload});
+    if(error) console.warn("Notification could not be created:",error.message);
+  }
+  function configureRealtime() {
+    if (!supabaseClient || !authUser) {
+      if (realtimeChannel) supabaseClient?.removeChannel(realtimeChannel);
+      realtimeChannel=null; return;
+    }
+    if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
+    realtimeChannel=supabaseClient.channel(`user-events-${authUser.id}`)
+      .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:`user_id=eq.${authUser.id}`},()=>{loadNotifications();loadScheduledMatches();loadChallenges();})
+      .on("postgres_changes",{event:"*",schema:"public",table:"friend_challenges",filter:`receiver_id=eq.${authUser.id}`},()=>loadChallenges())
+      .subscribe();
+    loadNotifications(); loadScheduledMatches();
+  }
+  async function loadNotifications() {
+    const target=$("notificationList"); if(!target)return; target.replaceChildren();
+    if(!authUser||!supabaseClient){target.textContent=translations[uiLanguage].noNotifications;return;}
+    const {data,error}=await supabaseClient.from("notifications").select("id,kind,payload,created_at,read_at").eq("user_id",authUser.id).order("created_at",{ascending:false}).limit(20);
+    if(error){target.textContent=error.message;return;}
+    if(!data?.length){target.textContent=translations[uiLanguage].noNotifications;return;}
+    for(const n of data){
+      const row=document.createElement("div");row.className="notification-row";
+      const text=document.createElement("span");
+      const actor=n.payload?.display_name||n.payload?.username||"Jogador";
+      const label=n.kind==="room_invite"?`${actor} ${translations[uiLanguage].notificationRoom} (${n.payload?.room_code||""})`:n.kind==="friend_challenge"?`${actor} ${translations[uiLanguage].notificationChallenge}`:n.kind==="scheduled_match"?`${actor} ${translations[uiLanguage].notificationSchedule}`:`${actor}: ${n.payload?.status||""}`;
+      text.textContent=label;row.append(text);
+      if(n.kind==="room_invite"&&n.payload?.room_code){
+        const btn=document.createElement("button");btn.className="copy-btn";btn.textContent=translations[uiLanguage].openRoom;
+        btn.addEventListener("click",()=>{ $("roomCode").value=n.payload.room_code; $("joinName").value=cachedProfile?.display_name||authUser.user_metadata?.display_name||""; window.scrollTo({top:0,behavior:"smooth"}); $("joinBtn").focus();});
+        row.append(btn);
+      }
+      if(!n.read_at){
+        const btn=document.createElement("button");btn.className="copy-btn";btn.textContent="✓";
+        btn.addEventListener("click",async()=>{await supabaseClient.from("notifications").update({read_at:new Date().toISOString()}).eq("id",n.id);loadNotifications();});
+        row.append(btn);
+      }
+      target.append(row);
+    }
+  }
+  async function inviteFriendsToRoom() {
+    if(!authUser||!currentRoom?.code)return toast(uiLanguage==="en-US"?"Sign in to invite friends.":"Inicia sessão para convidar amigos.");
+    const {data:links,error}=await supabaseClient.from("friend_challenges").select("sender_id,receiver_id").eq("status","accepted").or(`sender_id.eq.${authUser.id},receiver_id.eq.${authUser.id}`);
+    if(error)return toast(error.message);
+    const ids=[...new Set((links||[]).map(x=>x.sender_id===authUser.id?x.receiver_id:x.sender_id))];
+    if(!ids.length)return toast(uiLanguage==="en-US"?"Accept a friend challenge first.":"Primeiro adiciona amigos aceitando um desafio.");
+    const profileName=cachedProfile?.display_name||authUser.user_metadata?.display_name||"Um amigo";
+    await Promise.all(ids.map(id=>createNotification(id,"room_invite",{room_code:currentRoom.code,display_name:profileName,join_url:`${location.origin}${location.pathname}?room=${currentRoom.code}`})));
+    toast(translations[uiLanguage].roomInviteSent);
+  }
+  async function scheduleMatch() {
+    if(!authUser)return toast(uiLanguage==="en-US"?"Sign in to schedule a match.":"Inicia sessão para agendar uma partida.");
+    const username=$("scheduleFriend").value.trim().replace(/^@/,"");
+    const when=$("scheduleWhen").value;
+    if(!/^[A-Za-z0-9_]{3,18}$/.test(username)||!when)return toast(uiLanguage==="en-US"?"Enter a username and date/time.":"Indica o username e a data/hora.");
+    const scheduledAt=new Date(when);
+    if(Number.isNaN(scheduledAt.getTime())||scheduledAt.getTime()<Date.now()+5*60*1000)return toast(uiLanguage==="en-US"?"Choose a time at least 5 minutes from now.":"Escolhe um horário pelo menos 5 minutos à frente.");
+    const {data:friend,error:findError}=await supabaseClient.from("profiles").select("id").ilike("username",username).maybeSingle();
+    if(findError)return toast(findError.message);if(!friend)return toast(translations[uiLanguage].profileNotFound);if(friend.id===authUser.id)return toast(translations[uiLanguage].challengeSelf);
+    const {data:match,error}=await supabaseClient.from("scheduled_matches").insert({host_id:authUser.id,invitee_id:friend.id,scheduled_at:scheduledAt.toISOString(),language:selectedRoomLanguage,max_rounds:selectedRounds,visibility:selectedVisibility}).select("id").single();
+    if(error)return toast(error.message);
+    await createNotification(friend.id,"scheduled_match",{scheduled_match_id:match.id,scheduled_at:scheduledAt.toISOString(),display_name:cachedProfile?.display_name||authUser.user_metadata?.display_name||""});
+    $("scheduleFriend").value="";$("scheduleWhen").value="";toast(translations[uiLanguage].scheduleCreated);loadScheduledMatches();
+  }
+  async function loadScheduledMatches() {
+    const target=$("scheduledList");if(!target)return;target.replaceChildren();
+    if(!authUser||!supabaseClient){target.textContent=translations[uiLanguage].noScheduled;return;}
+    const {data,error}=await supabaseClient.from("scheduled_matches").select("id,status,scheduled_at,language,max_rounds,host_id,invitee_id,host:profiles!scheduled_matches_host_id_fkey(username,display_name),invitee:profiles!scheduled_matches_invitee_id_fkey(username,display_name)").or(`host_id.eq.${authUser.id},invitee_id.eq.${authUser.id}`).gte("scheduled_at",new Date(Date.now()-86400000).toISOString()).order("scheduled_at").limit(20);
+    if(error){target.textContent=error.message;return;}
+    if(!data?.length){target.textContent=translations[uiLanguage].noScheduled;return;}
+    data.forEach(item=>{
+      const incoming=item.invitee_id===authUser.id,other=incoming?item.host:item.invitee;
+      const row=document.createElement("div");row.className="notification-row";
+      const info=document.createElement("span");info.textContent=`${new Date(item.scheduled_at).toLocaleString(uiLanguage)} · ${other?.display_name||other?.username||"Jogador"} · ${item.status}`;row.append(info);
+      if(incoming&&item.status==="invited"){
+        [["accepted",translations[uiLanguage].acceptSchedule],["declined",translations[uiLanguage].declineSchedule]].forEach(([status,label])=>{const btn=document.createElement("button");btn.className="copy-btn";btn.textContent=label;btn.addEventListener("click",async()=>{const {error}=await supabaseClient.from("scheduled_matches").update({status}).eq("id",item.id).eq("invitee_id",authUser.id);if(error)return toast(error.message);await createNotification(item.host_id,"schedule_response",{status});toast(status==="accepted"?translations[uiLanguage].scheduleAccepted:translations[uiLanguage].scheduleDeclined);loadScheduledMatches();});row.append(btn);});
+      }
+      target.append(row);
+    });
   }
 
   async function loadWeeklyLeaderboard() {
@@ -592,6 +682,11 @@
     connect(() => send("join", { name, code, accessToken: token }));
   });
   $("roomCode").addEventListener("input", e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6));
+  $("inviteFriendsBtn").addEventListener("click", inviteFriendsToRoom);
+  $("sendChallengeBtn").addEventListener("click", sendFriendChallenge);
+  $("scheduleBtn").addEventListener("click", scheduleMatch);
+  const invitedRoom = new URLSearchParams(location.search).get("room");
+  if (invitedRoom && /^[A-Z0-9]{6}$/.test(invitedRoom.toUpperCase())) $("roomCode").value=invitedRoom.toUpperCase();
   $("startBtn").addEventListener("click", () => send("start"));
   $("copyCodeBtn").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(currentRoom.code); toast("Código copiado! Partilha com os teus amigos."); }
@@ -636,7 +731,7 @@
     if (supabaseClient) await supabaseClient.auth.signOut();
     authUser = null; renderAuthState(); toast("Sessão terminada.");
   });
-  document.querySelectorAll("[data-ui-lang]").forEach(btn => btn.addEventListener("click", () => { applyUiLanguage(btn.dataset.uiLang); loadWeeklyLeaderboard(); loadChallenges(); if (authUser) loadProfile(); }));
+  document.querySelectorAll("[data-ui-lang]").forEach(btn => btn.addEventListener("click", () => { applyUiLanguage(btn.dataset.uiLang); loadWeeklyLeaderboard(); loadChallenges(); loadNotifications(); loadScheduledMatches(); if (authUser) loadProfile(); }));
   document.querySelectorAll("[data-room-language]").forEach(btn => btn.addEventListener("click", () => {
     selectedRoomLanguage = btn.dataset.roomLanguage; selectOption("[data-room-language]", "roomLanguage", selectedRoomLanguage);
   }));
