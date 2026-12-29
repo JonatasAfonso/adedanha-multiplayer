@@ -241,6 +241,7 @@
       row.append(title, answer, status, pts, reason); $("answersReview").append(row);
     });
     $("nextBtn").classList.toggle("hidden", !isHost);
+    $("nextBtn").textContent = room.round >= (room.maxRounds || 10) ? "Finalizar partida 🏆" : "Próxima ronda →";
     $("backLobbyBtn").classList.toggle("hidden", isHost);
     $("nextRoundHint").textContent = isHost ? "És o anfitrião. Quando estiverem prontos, avança!" : "O anfitrião vai iniciar a próxima ronda.";
   }
@@ -292,7 +293,9 @@
     if (!name) return toast("Escreve o teu nome primeiro.");
     const token = await accessToken();
     $("createBtn").disabled = true;
-    connect(() => send("create", { name, accessToken: token }));
+    const maxRounds = Number($("maxRounds").value || 10);
+    const visibility = $("matchVisibility").value === "public" ? "public" : "private";
+    connect(() => send("create", { name, accessToken: token, maxRounds, visibility }));
   });
   $("joinBtn").addEventListener("click", async () => {
     const name = authUser ? (authUser.user_metadata?.display_name || authUser.user_metadata?.username) : $("joinName").value.trim();
@@ -312,7 +315,10 @@
     e.preventDefault(); send("submit", { answers: collectAnswers() });
   });
   $("stopBtn").addEventListener("click", () => send("stop", { answers: collectAnswers() }));
-  $("nextBtn").addEventListener("click", () => send("next"));
+  $("nextBtn").addEventListener("click", () => {
+    if (currentRoom && currentRoom.round >= (currentRoom.maxRounds || 10)) send("finish");
+    else send("next");
+  });
   $("globalFinishBtn").addEventListener("click", () => {
     if (isHost && confirm("Finalizar a jogatina para todos os jogadores?")) send("finish");
   });

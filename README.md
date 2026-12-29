@@ -162,3 +162,33 @@ The existing in-memory room state still resets when the Netlify Server process r
 - O modo convidado ainda não tem uma opção explícita de visibilidade pública/privada; o convite por código continua a funcionar como antes.
 - O ranking semanal ainda não recebe pontuações. Isso será implementado quando ligarmos o ciclo de vida da partida ao PostgreSQL.
 - A recuperação envia o e-mail do Supabase; a página dedicada para definir uma nova palavra-passe após abrir o link será refinada na integração seguinte.
+
+
+## v4.0 — Incremento 3: persistência de partidas e ranking semanal
+
+### O que foi acrescentado
+
+- Criação de registos em `matches` quando uma sala é criada.
+- Registo de jogadores autenticados em `match_players`; convidados não são inseridos nesta tabela.
+- Registo de cada ronda em `match_rounds`.
+- Persistência das respostas e pontuações por categoria em `round_answers`.
+- Fecho da partida com estado `completed` quando existe pelo menos uma ronda; uma sala terminada sem rondas fica `cancelled`.
+- A view `weekly_leaderboard` passa a agregar os resultados persistidos de partidas concluídas, públicas ou privadas.
+- Escolha do limite de rondas (5, 10, 15 ou 26) e da visibilidade (pública ou privada) ao criar a sala.
+- Ao atingir o limite de rondas, a partida termina automaticamente.
+- Se o anfitrião terminar durante uma ronda ou votação, o servidor fecha e pontua a ronda antes de concluir a partida.
+
+### Novas variáveis obrigatórias no Netlify
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` — usada exclusivamente no servidor para persistir dados.
+
+### Importante
+
+- Executa a migração inicial `202612290001_initial_schema.sql` antes de publicar esta versão.
+- O servidor usa a chave service role apenas em `netlify/server/index.mjs`; nunca a exponhas no browser.
+- A persistência é best-effort nesta entrega: falhas são registadas nos logs do servidor e não interrompem a partida. Antes de abrir ao público, devemos acrescentar monitorização/reconciliação de falhas de escrita.
+- O estado em tempo real das salas ainda reside em memória no processo Netlify. A base de dados guarda o histórico, mas não permite ainda recuperar uma sala ativa após reinício ou coordenar múltiplas instâncias WebSocket.
+- As partidas públicas ficam classificadas como públicas na base de dados, mas o sistema de descoberta/listagem pública de salas ainda não está implementado; a entrada continua por código.
+- A view semanal usa semanas UTC e conserva as semanas anteriores.

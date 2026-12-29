@@ -52,6 +52,18 @@
         <article class="panel create-panel">
           <div class="panel-icon pink">＋</div><h2>Criar uma sala</h2><p>Tu és o anfitrião e controlas o início das rondas.</p>
           <label for="hostName">O teu nome</label><input id="hostName" maxlength="18" placeholder="Ex.: Sophia" autocomplete="nickname">
+          <label for="maxRounds">Número máximo de rondas</label>
+          <select id="maxRounds">
+            <option value="5">5 rondas</option>
+            <option value="10" selected>10 rondas</option>
+            <option value="15">15 rondas</option>
+            <option value="26">26 rondas</option>
+          </select>
+          <label for="matchVisibility">Tipo de partida</label>
+          <select id="matchVisibility">
+            <option value="private" selected>Privada — por convite</option>
+            <option value="public">Pública</option>
+          </select>
           <button id="createBtn" class="btn btn-primary">Criar sala <span>→</span></button>
         </article>
         <article class="panel join-panel">

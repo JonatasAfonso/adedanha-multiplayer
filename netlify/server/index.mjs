@@ -20,6 +20,113 @@ async function verifySupabaseUser(accessToken) {
   return await response.json();
 }
 
+
+function supabaseReady() {
+  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+async function dbRequest(table, method, body, query = "") {
+  if (!supabaseReady()) return null;
+  const base = process.env.SUPABASE_URL.replace(/\/$/, "");
+  const response = await fetch(`${base}/rest/v1/${table}${query}`, {
+    method,
+    headers: {
+      apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation"
+    },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const payload = await response.text();
+  if (!response.ok) {
+    console.error(`Supabase ${method} ${table} failed (${response.status}): ${payload}`);
+    throw new Error(`Falha ao persistir dados (${table}).`);
+  }
+  return payload ? JSON.parse(payload) : [];
+}
+async function persistMatchCreate(room, accountId) {
+  if (!supabaseReady()) return;
+  const rows = await dbRequest("matches", "POST", {
+    room_code: room.code,
+    host_id: accountId || null,
+    visibility: room.visibility || "private",
+    language: "pt-BR",
+    max_rounds: room.maxRounds || 10,
+    status: "lobby"
+  });
+  room.dbMatchId = rows?.[0]?.id || null;
+}
+async function persistMatchPlayer(room, player) {
+  if (!room.dbMatchId || !player.accountId) return;
+  await dbRequest("match_players", "POST", {
+    match_id: room.dbMatchId,
+    player_id: player.accountId,
+    final_points: 0
+  });
+}
+async function persistRoundStart(room) {
+  if (!room.dbMatchId) return;
+  const rows = await dbRequest("match_rounds", "POST", {
+    match_id: room.dbMatchId,
+    round_number: room.round,
+    letter: room.letter
+  });
+  room.dbRoundId = rows?.[0]?.id || null;
+  await dbRequest("matches", "PATCH", {
+    status: "in_progress",
+    started_at: room.startedAt || new Date().toISOString(),
+    rounds_played: room.round
+  }, `?id=eq.${room.dbMatchId}`);
+}
+async function persistRoundResults(room) {
+  if (!room.dbRoundId) return;
+  const rows = [];
+  const scoredByPlayer = new Map((room.results?.scores || []).map(score => [score.playerId, score]));
+  for (const [playerId, answers] of room.validated || []) {
+    const player = room.players.get(playerId);
+    if (!player?.accountId) continue; // Guests never enter persistent/global ranking.
+    const scored = scoredByPlayer.get(playerId);
+    for (const [category, item] of Object.entries(answers)) {
+      const scoredItem = scored?.breakdown?.[category];
+      rows.push({
+        round_id: room.dbRoundId,
+        player_id: player.accountId,
+        category_key: category,
+        answer: item.answer || "",
+        normalized_answer: item.canonical || normalizeWord(item.answer || ""),
+        validation_status: item.status,
+        points: scoredItem?.points || 0
+      });
+    }
+  }
+  if (rows.length) {
+    // Batch in modest chunks to avoid oversized REST payloads.
+    for (let i = 0; i < rows.length; i += 100) {
+      await dbRequest("round_answers", "POST", rows.slice(i, i + 100));
+    }
+  }
+  await dbRequest("match_rounds", "PATCH", {
+    completed_at: new Date().toISOString()
+  }, `?id=eq.${room.dbRoundId}`);
+}
+async function persistMatchCompletion(room) {
+  if (!room.dbMatchId) return;
+  const completedAt = new Date().toISOString();
+  for (const player of room.players.values()) {
+    if (!player.accountId) continue;
+    await dbRequest("match_players", "PATCH", {
+      final_points: player.score,
+      completed_at: completedAt
+    }, `?match_id=eq.${room.dbMatchId}&player_id=eq.${player.accountId}`);
+  }
+  const status = room.round > 0 ? "completed" : "cancelled";
+  await dbRequest("matches", "PATCH", {
+    status,
+    completed_at: status === "completed" ? completedAt : null,
+    rounds_played: room.round
+  }, `?id=eq.${room.dbMatchId}`);
+}
+
 function makeCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code;
@@ -42,6 +149,7 @@ function publicRoom(room) {
     phase: room.phase,
     letter: room.letter,
     round: room.round,
+    maxRounds: room.maxRounds || 10,
     roundSeconds: ROUND_SECONDS,
     deadline: room.deadline,
     categories: CATEGORIES,
@@ -95,7 +203,7 @@ function validateAnswer(category, answer, letter) {
 }
 
 
-function scoreRound(room, reason) {
+async function scoreRound(room, reason) {
   const validated = room.validated;
   const counts = new Map();
   for (const perCategory of validated.values()) for (const item of Object.values(perCategory)) {
@@ -136,10 +244,18 @@ function scoreRound(room, reason) {
   scores.sort((a,b) => b.total-a.total);
   room.results = { reason, scores, validationVersion: lexiconData.version, speedWinnerId: firstSubmitter?.id || null };
   room.phase = "results"; room.deadline = null; room.voteItems = [];
+  try { await persistRoundResults(room); } catch (error) { console.error(error); }
+  if (room.round >= (room.maxRounds || 10)) {
+    room.phase = "finished";
+    room.finalScores = [...room.players.values()]
+      .map(p => ({ playerId: p.id, name: p.name, total: p.score }))
+      .sort((a, b) => b.total - a.total);
+    try { await persistMatchCompletion(room); } catch (error) { console.error(error); }
+  }
   sync(room);
-  broadcast(room, "notice", { message: "Ronda apurada! Pontuação atualizada." });
+  broadcast(room, "notice", { message: room.phase === "finished" ? "Limite de rondas atingido. Partida concluída!" : "Ronda apurada! Pontuação atualizada." });
 }
-function closeRound(room, reason) {
+async function closeRound(room, reason) {
   if (room.phase !== "playing") return;
   if (room.roundTimer) clearTimeout(room.roundTimer);
   const validated = new Map();
@@ -174,12 +290,12 @@ function closeRound(room, reason) {
     room.voteItems = pending;
     room.phase = "voting";
     room.voteDeadline = Date.now() + 60000;
-    room.voteTimer = setTimeout(() => finalizeVotes(room), 60000);
+    room.voteTimer = setTimeout(() => { finalizeVotes(room).catch(console.error); }, 60000);
     sync(room);
     broadcast(room, "notice", { message: "Há palavras para votação. Decide se são válidas!" });
-  } else scoreRound(room, reason);
+  } else await scoreRound(room, reason);
 }
-function finalizeVotes(room) {
+async function finalizeVotes(room) {
   if (room.phase !== "voting") return;
   if (room.voteTimer) clearTimeout(room.voteTimer);
   for (const item of room.voteItems) {
@@ -196,7 +312,7 @@ function finalizeVotes(room) {
       target.reason = accepted ? "Aceite pela votação dos participantes." : "Rejeitada pela votação dos participantes.";
     }
   }
-  scoreRound(room, "voted");
+  await scoreRound(room, "voted");
 }
 
 async function handleMessage(socket, raw, session) {
@@ -216,10 +332,19 @@ async function handleMessage(socket, raw, session) {
     const room = {
       code, hostId: id, phase: "lobby", letter: null, round: 0,
       deadline: null, roundTimer: null, cleanupTimer: null,
-      usedLetters: [], players: new Map(), results: null, voteItems: [], validated: null, voteTimer: null
+      usedLetters: [], players: new Map(), results: null, voteItems: [], validated: null, voteTimer: null,
+      dbMatchId: null, dbRoundId: null,
+      maxRounds: Math.min(26, Math.max(1, Number.parseInt(msg.maxRounds, 10) || 10)),
+      visibility: msg.visibility === "public" ? "public" : "private",
+      startedAt: null
     };
     room.players.set(id, { id, name, accountId: account?.id || null, reconnectToken, socket, connected: true, submitted: false, answers: {}, score: 0 });
     rooms.set(code, room);
+    try { await persistMatchCreate(room, account?.id); }
+    catch (error) { console.error(error); }
+    const hostPlayer = room.players.get(id);
+    try { await persistMatchPlayer(room, hostPlayer); }
+    catch (error) { console.error(error); }
     session.playerId = id; session.roomCode = code;
     send(socket, "joined", { room: publicRoom(room), playerId: id, reconnectToken, isHost: true });
     sync(room);
@@ -239,7 +364,10 @@ async function handleMessage(socket, raw, session) {
     if (room.players.size >= MAX_PLAYERS) return fail(socket, "A sala está cheia.");
     const id = randomUUID();
     const reconnectToken = token();
-    room.players.set(id, { id, name, reconnectToken, socket, connected: true, submitted: false, answers: {}, score: 0 });
+    const joinedPlayer = { id, name, accountId: account?.id || null, reconnectToken, socket, connected: true, submitted: false, answers: {}, score: 0 };
+    room.players.set(id, joinedPlayer);
+    try { await persistMatchPlayer(room, joinedPlayer); }
+    catch (error) { console.error(error); }
     session.playerId = id; session.roomCode = code;
     send(socket, "joined", { room: publicRoom(room), playerId: id, reconnectToken, isHost: false });
     broadcast(room, "player_joined", { name });
@@ -276,11 +404,14 @@ async function handleMessage(socket, raw, session) {
     room.usedLetters.push(letter);
     room.letter = letter;
     room.round += 1;
+    room.dbRoundId = null;
+    room.startedAt = new Date().toISOString();
     room.phase = "playing";
     room.results = null;
     room.deadline = Date.now() + ROUND_SECONDS * 1000;
     for (const p of room.players.values()) { p.submitted = false; p.answers = {}; }
-    room.roundTimer = setTimeout(() => closeRound(room, "timeout"), ROUND_SECONDS * 1000);
+    room.roundTimer = setTimeout(() => { closeRound(room, "timeout").catch(console.error); }, ROUND_SECONDS * 1000);
+    try { await persistRoundStart(room); } catch (error) { console.error(error); }
     sync(room);
     broadcast(room, "notice", { message: `Ronda ${room.round}: letra ${letter}!` });
     return;
@@ -297,11 +428,11 @@ async function handleMessage(socket, raw, session) {
     player.answers = answers;
     player.submitted = true;
     player.submittedAt = Date.now();
-    if (action === "stop") closeRound(room, "stop");
+    if (action === "stop") await closeRound(room, "stop");
     else {
       sync(room);
       const activePlayers = [...room.players.values()].filter(p => p.connected);
-      if (activePlayers.length && activePlayers.every(p => p.submitted)) closeRound(room, "all_submitted");
+      if (activePlayers.length && activePlayers.every(p => p.submitted)) await closeRound(room, "all_submitted");
     }
     return;
   }
@@ -316,18 +447,21 @@ async function handleMessage(socket, raw, session) {
     item.votes[player.id] = msg.choice;
     const allVoted = room.voteItems.every(v => Object.keys(v.votes).length >= room.players.size);
     sync(room);
-    if (allVoted) finalizeVotes(room);
+    if (allVoted) await finalizeVotes(room);
     return;
   }
 
   if (action === "finish") {
     if (room.hostId !== player.id) return fail(socket, "Só o anfitrião pode finalizar a jogatina.");
+    if (room.phase === "playing") await closeRound(room, "host_finish");
+    if (room.phase === "voting") await finalizeVotes(room);
     if (room.roundTimer) clearTimeout(room.roundTimer);
     if (room.voteTimer) clearTimeout(room.voteTimer);
     room.phase = "finished";
     room.deadline = null;
     const finalScores = [...room.players.values()].map(p => ({ playerId: p.id, name: p.name, total: p.score })).sort((a,b) => b.total-a.total);
     room.finalScores = finalScores;
+    try { await persistMatchCompletion(room); } catch (error) { console.error(error); }
     sync(room);
     broadcast(room, "notice", { message: "O anfitrião finalizou a jogatina." });
     return;
