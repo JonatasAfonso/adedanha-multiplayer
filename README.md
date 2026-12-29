@@ -100,3 +100,34 @@ O jogo não faz validação semântica das palavras; os jogadores devem combinar
 - Corrigidos os listeners que apontavam para IDs inexistentes e interrompiam a execução do JavaScript.
 - O convidado pode sair e regressar ao ecrã inicial; o host pode finalizar a partida para todos.
 - Validação de sintaxe JavaScript executada com `node --check`.
+
+
+## v4.0 — Supabase foundation (increment 1)
+
+This increment establishes the persistent data model for authenticated player profiles,
+completed matches, historical weekly rankings, rounds, answers, and the community lexicon.
+The existing v3.0.1 WebSocket gameplay remains in place for this first migration.
+
+### Supabase setup
+
+1. Create a Supabase project.
+2. Open **SQL Editor** and execute `supabase/migrations/202612290001_initial_schema.sql`.
+3. Copy `.env.example` to `.env` for local server configuration and fill in the project values.
+4. Configure the same variables in Netlify site environment variables.
+5. Keep `SUPABASE_SERVICE_ROLE_KEY` server-side only. Never put it in `public/`, HTML,
+   browser JavaScript, or a public environment variable.
+
+### Data model
+
+- `profiles`: permanent account profile, unique username, display name, emoji avatar and language.
+- `matches` / `match_players`: public and private games, with completed games retained for history.
+- `match_rounds` / `round_answers`: per-round data and answer scoring.
+- `weekly_leaderboard`: historical UTC weekly aggregation over completed matches only.
+- `lexicon_entries` / `lexicon_game_approvals`: language-specific official/community lexicon and
+  one approval record per distinct match.
+
+### Important implementation boundary
+
+The SQL schema is the first v4 increment; it does not yet switch the live WebSocket game flow
+to database persistence or enable sign-up/login in the UI. Those are the next integration steps.
+The existing in-memory room state still resets when the Netlify Server process restarts.
