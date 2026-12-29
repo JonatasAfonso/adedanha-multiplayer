@@ -131,3 +131,34 @@ The existing v3.0.1 WebSocket gameplay remains in place for this first migration
 The SQL schema is the first v4 increment; it does not yet switch the live WebSocket game flow
 to database persistence or enable sign-up/login in the UI. Those are the next integration steps.
 The existing in-memory room state still resets when the Netlify Server process restarts.
+
+
+## v4.0 — Incremento 2: autenticação Supabase
+
+### O que foi acrescentado
+
+- Registo gratuito com e-mail, palavra-passe, username e nome público.
+- Login e logout com Supabase Auth.
+- Recuperação de palavra-passe por e-mail.
+- Recuperação da sessão de autenticação após atualizar a página.
+- O frontend obtém a configuração pública através de `GET /config`; as chaves não ficam hardcoded no JavaScript.
+- Ao criar/entrar numa sala com conta, o browser envia o access token e o servidor valida-o diretamente com Supabase Auth (`/auth/v1/user`).
+- O servidor usa o nome público associado à conta autenticada, em vez de confiar no nome enviado pelo browser.
+- O modo convidado continua disponível para experimentar o jogo.
+
+### Configuração no Supabase e Netlify
+
+1. No Supabase, executa também a migração `202612290001_initial_schema.sql` se ainda não o fizeste.
+2. Em **Authentication → URL Configuration**, adiciona o URL do site Netlify à lista de URLs permitidos.
+3. Em **Authentication → Providers → Email**, configura a confirmação de e-mail conforme preferires.
+4. Em **Project Settings → API**, copia Project URL e anon/public key.
+5. No Netlify, configura `SUPABASE_URL` e `SUPABASE_ANON_KEY` nas variáveis de ambiente do servidor e faz novo deploy.
+6. Não coloques `SUPABASE_SERVICE_ROLE_KEY` no frontend. Nesta fase a autenticação usa apenas a anon key no cliente e a validação do token no servidor.
+
+### Limites desta entrega
+
+- A autenticação já identifica o utilizador no servidor, mas os resultados das partidas ainda não são gravados em `matches` e `match_players`.
+- A sala e o estado das rondas continuam em memória.
+- O modo convidado ainda não tem uma opção explícita de visibilidade pública/privada; o convite por código continua a funcionar como antes.
+- O ranking semanal ainda não recebe pontuações. Isso será implementado quando ligarmos o ciclo de vida da partida ao PostgreSQL.
+- A recuperação envia o e-mail do Supabase; a página dedicada para definir uma nova palavra-passe após abrir o link será refinada na integração seguinte.

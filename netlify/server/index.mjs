@@ -8,6 +8,18 @@ const CATEGORIES = ["Nome", "Objeto", "Lugar", "Brinquedo", "Comida", "Animal", 
 const MAX_PLAYERS = 24;
 const ROUND_SECONDS = 90;
 
+async function verifySupabaseUser(accessToken) {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const anonKey = process.env.SUPABASE_ANON_KEY;
+  if (!accessToken) return null;
+  if (!supabaseUrl || !anonKey) throw new Error("Autenticação indisponível: configura SUPABASE_URL e SUPABASE_ANON_KEY.");
+  const response = await fetch(`${supabaseUrl.replace(/\/$/, "")}/auth/v1/user`, {
+    headers: { apikey: anonKey, Authorization: `Bearer ${accessToken}` }
+  });
+  if (!response.ok) throw new Error("A sessão da conta expirou ou é inválida. Entra novamente.");
+  return await response.json();
+}
+
 function makeCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code;
@@ -187,13 +199,16 @@ function finalizeVotes(room) {
   scoreRound(room, "voted");
 }
 
-function handleMessage(socket, raw, session) {
+async function handleMessage(socket, raw, session) {
   let msg;
   try { msg = JSON.parse(String(raw)); } catch { return fail(socket, "Mensagem inválida."); }
   const action = msg.action;
 
   if (action === "create") {
-    const name = normalizeName(msg.name);
+    let account = null;
+    try { account = await verifySupabaseUser(msg.accessToken); }
+    catch (error) { return fail(socket, error.message); }
+    const name = normalizeName(account?.user_metadata?.display_name || account?.user_metadata?.username || msg.name);
     if (!name) return fail(socket, "Escreve o teu nome.");
     const code = makeCode();
     const id = randomUUID();
@@ -203,7 +218,7 @@ function handleMessage(socket, raw, session) {
       deadline: null, roundTimer: null, cleanupTimer: null,
       usedLetters: [], players: new Map(), results: null, voteItems: [], validated: null, voteTimer: null
     };
-    room.players.set(id, { id, name, reconnectToken, socket, connected: true, submitted: false, answers: {}, score: 0 });
+    room.players.set(id, { id, name, accountId: account?.id || null, reconnectToken, socket, connected: true, submitted: false, answers: {}, score: 0 });
     rooms.set(code, room);
     session.playerId = id; session.roomCode = code;
     send(socket, "joined", { room: publicRoom(room), playerId: id, reconnectToken, isHost: true });
@@ -212,8 +227,11 @@ function handleMessage(socket, raw, session) {
   }
 
   if (action === "join") {
+    let account = null;
+    try { account = await verifySupabaseUser(msg.accessToken); }
+    catch (error) { return fail(socket, error.message); }
     const code = String(msg.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-    const name = normalizeName(msg.name);
+    const name = normalizeName(account?.user_metadata?.display_name || account?.user_metadata?.username || msg.name);
     const room = rooms.get(code);
     if (!room) return fail(socket, "Não encontrámos essa sala. Confirma o código.");
     if (!name) return fail(socket, "Escreve o teu nome.");
@@ -342,6 +360,12 @@ function handleMessage(socket, raw, session) {
 
 export default async function handler(req) {
   const url = new URL(req.url);
+  if (url.pathname === "/config") {
+    return Response.json({
+      supabaseUrl: process.env.SUPABASE_URL || "",
+      supabaseAnonKey: process.env.SUPABASE_ANON_KEY || ""
+    }, { headers: { "Cache-Control": "no-store" } });
+  }
   if (url.pathname !== "/ws") return new Response("Adedanha multiplayer server is running.", { status: 200 });
   if (req.headers.get("upgrade") !== "websocket") {
     return new Response("WebSocket connection required.", { status: 426 });
@@ -350,7 +374,9 @@ export default async function handler(req) {
   const { socket, response } = upgradeWebSocket(req);
   const session = { playerId: null, roomCode: null };
 
-  socket.addEventListener("message", event => handleMessage(socket, event.data, session));
+  socket.addEventListener("message", event => {
+    handleMessage(socket, event.data, session).catch(error => fail(socket, "Erro interno ao processar a ação."));
+  });
   socket.addEventListener("close", () => {
     const room = rooms.get(session.roomCode);
     const player = room?.players.get(session.playerId);

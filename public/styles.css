@@ -16,3 +16,12 @@
 .vote-actions { display:flex; gap:8px; }
 .vote-actions button:disabled { opacity:.5; cursor:not-allowed; }
 @media (max-width:640px) { .global-actions { gap:5px; } .global-actions button { font-size:11px; padding:8px; } }
+
+/* v4.0 increment 2 — account panel */
+.auth-panel { margin: 0 0 24px; }
+.auth-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.auth-fields label { align-self: end; font-weight: 700; font-size: .9rem; }
+.auth-fields input { width: 100%; }
+.auth-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.auth-panel .tiny-note { margin: 12px 0 0; }
+@media (max-width: 640px) { .auth-fields { grid-template-columns: 1fr; } }

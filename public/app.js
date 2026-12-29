@@ -5,11 +5,83 @@
   const votedItems = new Set();
   let ws, currentRoom = null, playerId = null, reconnectToken = null, isHost = false;
   let timerInterval = null, toastTimer = null, latestPhase = null;
+  let supabaseClient = null, authUser = null, authMode = "signup";
 
   function showView(id) { views.forEach(v => $(v).classList.toggle("hidden", v !== id)); }
   function toast(message) {
     const el = $("toast"); el.textContent = message; el.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+  async function initAuth() {
+    try {
+      const response = await fetch("/config");
+      if (!response.ok) throw new Error("Configuração do Supabase indisponível.");
+      const config = await response.json();
+      if (!config.supabaseUrl || !config.supabaseAnonKey || !window.supabase?.createClient) {
+        $("authStatus").textContent = "Autenticação ainda não configurada no servidor. Podes jogar como convidado.";
+        return;
+      }
+      supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+      const { data } = await supabaseClient.auth.getSession();
+      authUser = data.session?.user || null;
+      renderAuthState();
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        authUser = session?.user || null;
+        renderAuthState();
+      });
+    } catch (error) {
+      $("authStatus").textContent = error.message || "Não foi possível iniciar a autenticação.";
+    }
+  }
+  function renderAuthState() {
+    const loggedIn = Boolean(authUser);
+    $("authNameFields").classList.toggle("hidden", authMode !== "signup" || loggedIn);
+    $("authSubmitBtn").classList.toggle("hidden", loggedIn);
+    $("authModeBtn").classList.toggle("hidden", loggedIn);
+    $("authResetBtn").classList.toggle("hidden", loggedIn);
+    $("authLogoutBtn").classList.toggle("hidden", !loggedIn);
+    $("authStatus").textContent = loggedIn
+      ? `Sessão iniciada como ${authUser.email}. A tua conta está autenticada.`
+      : authMode === "signup" ? "Registo gratuito. Confirma o e-mail se essa opção estiver ativa no Supabase." : "Entra com o teu e-mail e palavra-passe.";
+    $("authSubmitBtn").textContent = authMode === "signup" ? "Criar conta" : "Entrar";
+    $("authPassword").autocomplete = authMode === "signup" ? "new-password" : "current-password";
+  }
+  async function accessToken() {
+    if (!supabaseClient) return null;
+    const { data } = await supabaseClient.auth.getSession();
+    return data.session?.access_token || null;
+  }
+  async function submitAuth() {
+    if (!supabaseClient) return toast("Configura primeiro o Supabase no Netlify.");
+    const email = $("authEmail").value.trim();
+    const password = $("authPassword").value;
+    if (!email || !password) return toast("Indica o e-mail e a palavra-passe.");
+    try {
+      $("authSubmitBtn").disabled = true;
+      if (authMode === "signup") {
+        const username = $("authUsername").value.trim();
+        const displayName = $("authDisplayName").value.trim() || username;
+        if (!/^[A-Za-z0-9_]{3,18}$/.test(username)) throw new Error("O username deve ter 3 a 18 caracteres: letras, números ou _.");
+        if (password.length < 8) throw new Error("A palavra-passe deve ter pelo menos 8 caracteres.");
+        const { data, error } = await supabaseClient.auth.signUp({
+          email, password,
+          options: { data: { username, display_name: displayName, avatar: "🎮" } }
+        });
+        if (error) throw error;
+        if (data.session) {
+          authUser = data.user; renderAuthState();
+          toast("Conta criada e sessão iniciada!");
+        } else {
+          toast("Conta criada. Confirma o e-mail para concluir o registo.");
+        }
+      } else {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        authUser = data.user; renderAuthState(); toast("Sessão iniciada!");
+      }
+    } catch (error) {
+      toast(error.message || "Não foi possível autenticar.");
+    } finally { $("authSubmitBtn").disabled = false; }
   }
   function send(action, extra = {}) {
     if (!ws || ws.readyState !== WebSocket.OPEN) return toast("A ligação ainda não está pronta. Tenta novamente.");
@@ -215,17 +287,20 @@
     });
   }
 
-  $("createBtn").addEventListener("click", () => {
-    const name = $("hostName").value.trim();
+  $("createBtn").addEventListener("click", async () => {
+    const name = authUser ? (authUser.user_metadata?.display_name || authUser.user_metadata?.username) : $("hostName").value.trim();
     if (!name) return toast("Escreve o teu nome primeiro.");
+    const token = await accessToken();
     $("createBtn").disabled = true;
-    connect(() => send("create", { name }));
+    connect(() => send("create", { name, accessToken: token }));
   });
-  $("joinBtn").addEventListener("click", () => {
-    const name = $("joinName").value.trim(), code = $("roomCode").value.trim().toUpperCase();
+  $("joinBtn").addEventListener("click", async () => {
+    const name = authUser ? (authUser.user_metadata?.display_name || authUser.user_metadata?.username) : $("joinName").value.trim();
+    const code = $("roomCode").value.trim().toUpperCase();
     if (!name || code.length !== 6) return toast("Indica o teu nome e o código de 6 caracteres.");
+    const token = await accessToken();
     $("joinBtn").disabled = true;
-    connect(() => send("join", { name, code }));
+    connect(() => send("join", { name, code, accessToken: token }));
   });
   $("roomCode").addEventListener("input", e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6));
   $("startBtn").addEventListener("click", () => send("start"));
@@ -251,6 +326,25 @@
     showView("homeView");
   });
   $("backLobbyBtn").addEventListener("click", () => toast("Aguarda que o anfitrião inicie a próxima ronda."));
+
+  $("authSubmitBtn").addEventListener("click", submitAuth);
+  $("authModeBtn").addEventListener("click", () => {
+    authMode = authMode === "signup" ? "login" : "signup";
+    $("authModeBtn").textContent = authMode === "signup" ? "Já tenho conta" : "Criar conta";
+    renderAuthState();
+  });
+  $("authResetBtn").addEventListener("click", async () => {
+    if (!supabaseClient) return toast("Configura primeiro o Supabase no Netlify.");
+    const email = $("authEmail").value.trim();
+    if (!email) return toast("Indica o teu e-mail primeiro.");
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+    toast(error ? error.message : "Enviámos as instruções de recuperação, se a conta existir.");
+  });
+  $("authLogoutBtn").addEventListener("click", async () => {
+    if (supabaseClient) await supabaseClient.auth.signOut();
+    authUser = null; renderAuthState(); toast("Sessão terminada.");
+  });
+  initAuth();
 
   // Resume a previous session after a page refresh.
   try {

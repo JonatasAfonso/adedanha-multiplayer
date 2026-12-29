@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,6 +24,30 @@
         </div>
         <div class="hero-art" aria-hidden="true"><div class="sunburst">✦</div><div class="big-letter">A</div><div class="art-tag">STOP! ✋</div><div class="mini-star star-a">★</div><div class="mini-star star-b">✦</div></div>
       </div>
+      <article id="authPanel" class="panel auth-panel">
+        <div class="panel-icon purple">👤</div>
+        <h2>Conta de jogador</h2>
+        <p>Cria uma conta gratuita para teres um perfil permanente e poderes participar no ranking semanal.</p>
+        <div class="auth-fields">
+          <div id="authNameFields">
+            <label for="authUsername">Nome de utilizador</label>
+            <input id="authUsername" maxlength="18" placeholder="Ex.: jogador_123" autocomplete="username">
+            <label for="authDisplayName">Nome público</label>
+            <input id="authDisplayName" maxlength="24" placeholder="Como aparecerás no jogo">
+          </div>
+          <label for="authEmail">E-mail</label>
+          <input id="authEmail" type="email" placeholder="teu@email.com" autocomplete="email">
+          <label for="authPassword">Palavra-passe</label>
+          <input id="authPassword" type="password" minlength="8" placeholder="Mínimo de 8 caracteres" autocomplete="current-password">
+        </div>
+        <div class="auth-actions">
+          <button id="authSubmitBtn" class="btn btn-primary" type="button">Criar conta</button>
+          <button id="authModeBtn" class="copy-btn" type="button">Já tenho conta</button>
+          <button id="authResetBtn" class="copy-btn" type="button">Recuperar palavra-passe</button>
+          <button id="authLogoutBtn" class="copy-btn hidden" type="button">Terminar sessão</button>
+        </div>
+        <p id="authStatus" class="tiny-note" aria-live="polite">Podes continuar como convidado numa partida privada.</p>
+      </article>
       <div class="entry-grid">
         <article class="panel create-panel">
           <div class="panel-icon pink">＋</div><h2>Criar uma sala</h2><p>Tu és o anfitrião e controlas o início das rondas.</p>
@@ -98,6 +122,6 @@
     <footer><span>🌈 ADEDANHA PARTY</span><span>Feito para jogar junto.</span></footer>
   </main>
   <div id="toast" class="toast" role="status"></div>
-  <script src="/app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n  <script src="/app.js" defer></script>
 </body>
 </html>
