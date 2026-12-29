@@ -42,3 +42,19 @@
 .auth-fields>div{display:grid;gap:8px}
 @media(max-width:760px){.topbar{flex-wrap:wrap;height:auto;padding:14px 0;gap:10px}.header-tools{margin-left:auto}.online-pill{order:3}.global-actions{order:4;width:100%}}
 @media(max-width:500px){.account-open-btn{font-size:11px;padding:8px 10px}.flag-btn{padding:6px 8px}.choice-btn{padding:9px 10px}}
+
+/* Incremento 5 — perfil persistente e ranking semanal */
+.leaderboard-panel{max-width:900px;margin:26px auto 20px}
+.leaderboard-panel .section-title{align-items:center}
+.leaderboard-panel select{width:auto;min-width:170px}
+.leaderboard-list{display:grid;gap:0;margin:12px 0 16px}
+.leaderboard-row{display:grid;grid-template-columns:38px 38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line)}
+.leaderboard-rank{color:#9582e2;font-weight:1000}
+.leaderboard-avatar{width:36px;height:36px;border-radius:12px;background:#f2edff;display:grid;place-items:center;font-size:21px}
+.leaderboard-name strong{display:block;font-size:13px}.leaderboard-name small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.profile-editor{margin-top:18px}.profile-editor h3{margin:0 0 12px}.profile-editor label{display:block;margin:10px 0 6px;font-size:12px;font-weight:800}
+.divider-line{height:1px;background:var(--line);margin:18px 0}
+.avatar-choices{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
+.avatar-choices button{border:1.5px solid var(--line);background:#fff;border-radius:12px;width:42px;height:42px;font-size:22px;cursor:pointer}
+.avatar-choices button.selected{border-color:#9582e2;background:#f1edff;box-shadow:0 0 0 2px #9582e222}
+@media(max-width:500px){.leaderboard-panel .section-title{align-items:flex-start;flex-direction:column}.leaderboard-panel select{width:100%}.leaderboard-row{grid-template-columns:28px 34px minmax(0,1fr) auto;gap:8px}.leaderboard-row .points{font-size:13px}}

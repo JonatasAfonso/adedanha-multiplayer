@@ -54,6 +54,14 @@
           <button id="joinBtn" class="btn btn-dark"><span data-i18n="join">Entrar na sala</span> <span>→</span></button>
         </article>
       </div>
+      <section id="leaderboardPanel" class="panel leaderboard-panel">
+        <div class="section-title"><div><span class="eyebrow" data-i18n="weeklyEyebrow">RANKING GLOBAL</span><h2 data-i18n="weeklyTitle">🏆 Ranking semanal</h2></div>
+          <select id="leaderboardWeek" aria-label="Semana do ranking"><option value="">Esta semana</option></select>
+        </div>
+        <p class="tiny-note" data-i18n="weeklyInfo">Partidas públicas e privadas concluídas. Apenas jogadores com conta.</p>
+        <div id="leaderboardList" class="leaderboard-list"><p class="tiny-note">A carregar classificação…</p></div>
+        <button id="refreshLeaderboardBtn" class="copy-btn" type="button" data-i18n="refreshRanking">Atualizar ranking</button>
+      </section>
       <p class="tiny-note" data-i18n="footerTag">🌈 Grátis para jogar • Sem instalar nada • Funciona no telemóvel e computador</p>
     </section>
 
@@ -139,6 +147,21 @@
         <button id="authLogoutBtn" class="copy-btn hidden" type="button">Terminar sessão</button>
       </div>
       <p id="authStatus" class="tiny-note" aria-live="polite">Podes continuar como convidado numa partida privada.</p>
+      <section id="profileEditor" class="profile-editor hidden">
+        <div class="divider-line"></div>
+        <h3 data-i18n="profileTitle">O meu perfil</h3>
+        <label for="profileUsername" data-i18n="username">Nome de utilizador</label>
+        <input id="profileUsername" maxlength="18" autocomplete="username">
+        <label for="profileDisplayName" data-i18n="displayName">Nome público</label>
+        <input id="profileDisplayName" maxlength="24">
+        <label data-i18n="avatarLabel">Avatar</label>
+        <div class="avatar-choices" id="avatarChoices">
+          <button type="button" data-avatar="🎮">🎮</button><button type="button" data-avatar="🦊">🦊</button><button type="button" data-avatar="🐼">🐼</button><button type="button" data-avatar="🐸">🐸</button><button type="button" data-avatar="🦄">🦄</button><button type="button" data-avatar="🐯">🐯</button><button type="button" data-avatar="🐨">🐨</button><button type="button" data-avatar="🐙">🐙</button><button type="button" data-avatar="🐻">🐻</button><button type="button" data-avatar="🐰">🐰</button><button type="button" data-avatar="🐵">🐵</button><button type="button" data-avatar="🐱">🐱</button>
+        </div>
+        <p id="profileStats" class="tiny-note"></p>
+        <button id="saveProfileBtn" class="btn btn-primary" type="button" data-i18n="saveProfile">Guardar perfil</button>
+      </section>
+
     </article>
   </div>
   <div id="toast" class="toast" role="status"></div>

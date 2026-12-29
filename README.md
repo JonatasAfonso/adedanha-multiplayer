@@ -204,3 +204,13 @@ The existing in-memory room state still resets when the Netlify Server process r
 - O léxico comunitário promovido é carregado pelo servidor na criação de novas salas. Não substitui entradas `official`.
 
 Aplicar as migrações em ordem: `202612290001_initial_schema.sql` e, depois, `202612290004_community_lexicon.sql` (além das migrações intermédias já existentes no teu projeto, se aplicável).
+
+
+## Incremento 5 — perfil e ranking semanal
+
+- O popup de conta também permite editar username, nome público e avatar (emoji).
+- O perfil mostra pontos acumulados e data de criação.
+- A página inicial mostra o ranking semanal global, com seleção de semanas históricas.
+- O ranking usa `weekly_leaderboard`: apenas partidas concluídas; públicas e privadas têm o mesmo peso; convidados não entram.
+- A migração `202612290005_profile_leaderboard.sql` soma pontos acumulados uma única vez quando o registo do jogador passa a concluído.
+- Aplicar esta migração depois das migrações anteriores. O frontend consulta o Supabase com a chave pública; as atualizações de perfil são protegidas por RLS.

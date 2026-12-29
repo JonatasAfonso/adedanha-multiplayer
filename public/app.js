@@ -12,7 +12,7 @@
   };
   const labelsFor = room => categoryLabels[room?.language || "pt-BR"] || categoryLabels["pt-BR"];
   const textFor = room => uiText[room?.language || "pt-BR"] || uiText["pt-BR"];
-  const translations = {"pt-BR": {"online": "JOGO MULTIPLAYER", "eyebrow": "🎉 CHAME A FAMÍLIA E OS AMIGOS", "heroTitle": "Quem é o mais<br><em>rápido</em> no alfabeto?", "heroDesc": "Crie uma sala, compartilhe o código e comece uma partida de Adedanha em tempo real!", "createTitle": "Criar uma sala", "createDesc": "Você é o anfitrião e controla o início das rodadas.", "yourName": "Seu nome", "rounds": "Número máximo de rodadas", "matchType": "Tipo de partida", "private": "Privada", "public": "Pública", "create": "Criar sala", "joinTitle": "Entrar numa sala", "joinDesc": "Já tem um código? Entre na partida dos seus amigos.", "joinName": "Seu nome", "roomCode": "Código da sala", "join": "Entrar na sala", "footerTag": "🌈 Grátis para jogar • Sem instalar nada • Funciona no celular e computador", "account": "Conta de jogador", "accountIntro": "Crie uma conta gratuita para ter um perfil permanente e participar do ranking semanal.", "username": "Nome de usuário", "displayName": "Nome público", "email": "E-mail", "password": "Senha", "authGuest": "Você pode continuar como convidado em uma partida privada.", "accountButton": "Conta", "roundSuffix": "rodadas", "roomLanguage": "Idioma da partida"}, "en-US": {"online": "MULTIPLAYER GAME", "eyebrow": "🎉 GATHER FAMILY AND FRIENDS", "heroTitle": "Who is the<br><em>fastest</em> with the alphabet?", "heroDesc": "Create a room, share the code and start a real-time Adedanha game!", "createTitle": "Create a room", "createDesc": "You are the host and control when rounds begin.", "yourName": "Your name", "rounds": "Maximum rounds", "matchType": "Match type", "private": "Private", "public": "Public", "create": "Create room", "joinTitle": "Join a room", "joinDesc": "Have a code? Join your friends' game.", "joinName": "Your name", "roomCode": "Room code", "join": "Join room", "footerTag": "🌈 Free to play • No installation • Works on mobile and desktop", "account": "Player account", "accountIntro": "Create a free account for a permanent profile and weekly leaderboard access.", "username": "Username", "displayName": "Display name", "email": "Email", "password": "Password", "authGuest": "You can continue as a guest in a private match.", "accountButton": "Account", "roundSuffix": "rounds", "roomLanguage": "Game language"}};
+  const translations = {"pt-BR": {"online": "JOGO MULTIPLAYER", "eyebrow": "🎉 CHAME A FAMÍLIA E OS AMIGOS", "heroTitle": "Quem é o mais<br><em>rápido</em> no alfabeto?", "heroDesc": "Crie uma sala, compartilhe o código e comece uma partida de Adedanha em tempo real!", "createTitle": "Criar uma sala", "createDesc": "Você é o anfitrião e controla o início das rodadas.", "yourName": "Seu nome", "rounds": "Número máximo de rodadas", "matchType": "Tipo de partida", "private": "Privada", "public": "Pública", "create": "Criar sala", "joinTitle": "Entrar numa sala", "joinDesc": "Já tem um código? Entre na partida dos seus amigos.", "joinName": "Seu nome", "roomCode": "Código da sala", "join": "Entrar na sala", "footerTag": "🌈 Grátis para jogar • Sem instalar nada • Funciona no celular e computador", "account": "Conta de jogador", "accountIntro": "Crie uma conta gratuita para ter um perfil permanente e participar do ranking semanal.", "username": "Nome de usuário", "displayName": "Nome público", "email": "E-mail", "password": "Senha", "authGuest": "Você pode continuar como convidado em uma partida privada.", "accountButton": "Conta", "roundSuffix": "rodadas", "roomLanguage": "Idioma da partida", "weeklyEyebrow": "RANKING GLOBAL", "weeklyTitle": "🏆 Ranking semanal", "weeklyInfo": "Partidas públicas e privadas concluídas. Apenas jogadores com conta.", "refreshRanking": "Atualizar ranking", "profileTitle": "O meu perfil", "avatarLabel": "Avatar", "saveProfile": "Guardar perfil", "matchesLabel": "partidas", "pointsLabel": "pontos", "noRanking": "Ainda não há resultados nesta semana.", "loginRanking": "Entre na sua conta para participar do ranking semanal."}, "en-US": {"online": "MULTIPLAYER GAME", "eyebrow": "🎉 GATHER FAMILY AND FRIENDS", "heroTitle": "Who is the<br><em>fastest</em> with the alphabet?", "heroDesc": "Create a room, share the code and start a real-time Adedanha game!", "createTitle": "Create a room", "createDesc": "You are the host and control when rounds begin.", "yourName": "Your name", "rounds": "Maximum rounds", "matchType": "Match type", "private": "Private", "public": "Public", "create": "Create room", "joinTitle": "Join a room", "joinDesc": "Have a code? Join your friends' game.", "joinName": "Your name", "roomCode": "Room code", "join": "Join room", "footerTag": "🌈 Free to play • No installation • Works on mobile and desktop", "account": "Player account", "accountIntro": "Create a free account for a permanent profile and weekly leaderboard access.", "username": "Username", "displayName": "Display name", "email": "Email", "password": "Password", "authGuest": "You can continue as a guest in a private match.", "accountButton": "Account", "roundSuffix": "rounds", "roomLanguage": "Game language", "weeklyEyebrow": "GLOBAL LEADERBOARD", "weeklyTitle": "🏆 Weekly leaderboard", "weeklyInfo": "Completed public and private matches. Registered players only.", "refreshRanking": "Refresh leaderboard", "profileTitle": "My profile", "avatarLabel": "Avatar", "saveProfile": "Save profile", "matchesLabel": "matches", "pointsLabel": "points", "noRanking": "No results this week yet.", "loginRanking": "Sign in to take part in the weekly leaderboard."}};
   let uiLanguage = "pt-BR";
   let selectedRoomLanguage = "pt-BR";
   let selectedRounds = 10;
@@ -83,7 +83,8 @@
     $("authStatus").textContent = loggedIn
       ? (uiLanguage === "en-US" ? `Signed in as ${authUser.email}. Your account is authenticated.` : `Sessão iniciada como ${authUser.email}. A tua conta está autenticada.`)
       : authMode === "signup" ? (uiLanguage === "en-US" ? "Free registration. Confirm your email if enabled in Supabase." : "Registo gratuito. Confirma o e-mail se essa opção estiver ativa no Supabase.") : (uiLanguage === "en-US" ? "Sign in with your email and password." : "Entra com o teu e-mail e palavra-passe.");
-    $("accountButtonText").textContent = loggedIn ? (uiLanguage === "en-US" ? "My account" : "Minha conta") : translations[uiLanguage].accountButton;
+    $("accountButtonText").textContent = loggedIn ? (cachedProfile?.display_name || authUser.user_metadata?.display_name || (uiLanguage === "en-US" ? "My account" : "Minha conta")) : translations[uiLanguage].accountButton;
+    if (loggedIn) loadProfile(); else { cachedProfile = null; $("profileEditor").classList.add("hidden"); }
     $("authSubmitBtn").textContent = authMode === "signup" ? (uiLanguage === "en-US" ? "Create account" : "Criar conta") : (uiLanguage === "en-US" ? "Sign in" : "Entrar");
     $("authPassword").autocomplete = authMode === "signup" ? "new-password" : "current-password";
   }
@@ -124,6 +125,89 @@
       toast(error.message || "Não foi possível autenticar.");
     } finally { $("authSubmitBtn").disabled = false; }
   }
+
+
+  let profileAvatar = "🎮";
+  let cachedProfile = null;
+  async function loadProfile() {
+    if (!supabaseClient || !authUser) {
+      $("profileEditor").classList.add("hidden");
+      return;
+    }
+    const { data, error } = await supabaseClient.from("profiles")
+      .select("id,username,display_name,avatar,preferred_language,total_points,created_at")
+      .eq("id", authUser.id).single();
+    if (error) {
+      $("profileStats").textContent = error.message;
+      $("profileEditor").classList.remove("hidden");
+      return;
+    }
+    cachedProfile = data;
+    profileAvatar = data.avatar || "🎮";
+    $("profileUsername").value = data.username || "";
+    $("profileDisplayName").value = data.display_name || "";
+    $("profileStats").textContent = `${Number(data.total_points || 0)} ${translations[uiLanguage].pointsLabel} · ${uiLanguage === "en-US" ? "Member since" : "Conta criada em"} ${new Date(data.created_at).toLocaleDateString(uiLanguage)}`;
+    document.querySelectorAll("[data-avatar]").forEach(b => b.classList.toggle("selected", b.dataset.avatar === profileAvatar));
+    $("profileEditor").classList.remove("hidden");
+  }
+  async function saveProfile() {
+    if (!supabaseClient || !authUser) return toast(uiLanguage === "en-US" ? "Sign in first." : "Inicia sessão primeiro.");
+    const username = $("profileUsername").value.trim();
+    const displayName = $("profileDisplayName").value.trim();
+    if (!/^[A-Za-z0-9_]{3,18}$/.test(username)) return toast(uiLanguage === "en-US" ? "Username must be 3–18 letters, numbers or underscores." : "O username deve ter 3 a 18 caracteres: letras, números ou _.");
+    if (!displayName) return toast(uiLanguage === "en-US" ? "Enter a display name." : "Indica o nome público.");
+    const { error } = await supabaseClient.from("profiles").update({
+      username, display_name: displayName, avatar: profileAvatar, preferred_language: uiLanguage
+    }).eq("id", authUser.id);
+    if (error) return toast(error.message);
+    await supabaseClient.auth.updateUser({ data: { username, display_name: displayName, avatar: profileAvatar } });
+    cachedProfile = { ...(cachedProfile || {}), username, display_name: displayName, avatar: profileAvatar };
+    $("accountButtonText").textContent = displayName;
+    toast(uiLanguage === "en-US" ? "Profile saved." : "Perfil guardado.");
+  }
+  async function loadWeeklyLeaderboard() {
+    const list = $("leaderboardList");
+    if (!supabaseClient) {
+      list.textContent = uiLanguage === "en-US" ? "Connect Supabase to load the leaderboard." : "Liga o Supabase para carregar o ranking.";
+      return;
+    }
+    list.textContent = uiLanguage === "en-US" ? "Loading…" : "A carregar…";
+    const { data, error } = await supabaseClient.from("weekly_leaderboard")
+      .select("week_start,player_id,username,display_name,avatar,points,completed_matches")
+      .order("week_start", { ascending: false }).order("points", { ascending: false }).limit(200);
+    if (error) {
+      list.textContent = error.message;
+      return;
+    }
+    const weeks = [...new Set((data || []).map(row => row.week_start))];
+    const select = $("leaderboardWeek");
+    const previous = select.value;
+    select.replaceChildren();
+    weeks.forEach(week => {
+      const option = document.createElement("option"); option.value = week;
+      option.textContent = new Date(`${week}T00:00:00Z`).toLocaleDateString(uiLanguage, { year:"numeric", month:"long", day:"numeric", timeZone:"UTC" });
+      select.append(option);
+    });
+    if (previous && weeks.includes(previous)) select.value = previous;
+    const chosen = select.value || weeks[0];
+    const rows = (data || []).filter(row => row.week_start === chosen).sort((a,b) => Number(b.points)-Number(a.points));
+    list.replaceChildren();
+    if (!rows.length) {
+      const empty = document.createElement("p"); empty.className = "tiny-note"; empty.textContent = translations[uiLanguage].noRanking; list.append(empty); return;
+    }
+    rows.slice(0,20).forEach((row,index) => {
+      const item = document.createElement("div"); item.className = "leaderboard-row";
+      const rank = document.createElement("strong"); rank.className = "leaderboard-rank"; rank.textContent = `#${index+1}`;
+      const avatar = document.createElement("span"); avatar.className = "leaderboard-avatar"; avatar.textContent = row.avatar || "🎮";
+      const nameWrap = document.createElement("div"); nameWrap.className = "leaderboard-name";
+      const name = document.createElement("strong"); name.textContent = row.display_name || row.username;
+      const meta = document.createElement("small"); meta.textContent = `${row.completed_matches} ${translations[uiLanguage].matchesLabel}`;
+      nameWrap.append(name,meta);
+      const points = document.createElement("strong"); points.className = "points"; points.textContent = `${row.points} ${translations[uiLanguage].pointsLabel}`;
+      item.append(rank,avatar,nameWrap,points); list.append(item);
+    });
+  }
+
   function send(action, extra = {}) {
     if (!ws || ws.readyState !== WebSocket.OPEN) return toast("A ligação ainda não está pronta. Tenta novamente.");
     ws.send(JSON.stringify({ action, ...extra }));
@@ -392,7 +476,7 @@
     if (supabaseClient) await supabaseClient.auth.signOut();
     authUser = null; renderAuthState(); toast("Sessão terminada.");
   });
-  document.querySelectorAll("[data-ui-lang]").forEach(btn => btn.addEventListener("click", () => applyUiLanguage(btn.dataset.uiLang)));
+  document.querySelectorAll("[data-ui-lang]").forEach(btn => btn.addEventListener("click", () => { applyUiLanguage(btn.dataset.uiLang); loadWeeklyLeaderboard(); if (authUser) loadProfile(); }));
   document.querySelectorAll("[data-room-language]").forEach(btn => btn.addEventListener("click", () => {
     selectedRoomLanguage = btn.dataset.roomLanguage; selectOption("[data-room-language]", "roomLanguage", selectedRoomLanguage);
   }));
@@ -403,11 +487,20 @@
     selectedVisibility = btn.dataset.visibility; selectOption("[data-visibility]", "visibility", selectedVisibility);
   }));
   $("accountOpenBtn").addEventListener("click", () => {
-    $("authModal").classList.remove("hidden"); $("authEmail").focus();
+    $("authModal").classList.remove("hidden");
+    if (authUser) loadProfile(); else $("authEmail").focus();
   });
   $("authCloseBtn").addEventListener("click", () => $("authModal").classList.add("hidden"));
+  $("saveProfileBtn").addEventListener("click", saveProfile);
+  document.querySelectorAll("[data-avatar]").forEach(btn => btn.addEventListener("click", () => {
+    profileAvatar = btn.dataset.avatar;
+    document.querySelectorAll("[data-avatar]").forEach(b => b.classList.toggle("selected", b === btn));
+  }));
+  $("refreshLeaderboardBtn").addEventListener("click", loadWeeklyLeaderboard);
+  $("leaderboardWeek").addEventListener("change", loadWeeklyLeaderboard);
   $("authModal").addEventListener("click", event => { if (event.target === $("authModal")) $("authModal").classList.add("hidden"); });
   applyUiLanguage("pt-BR");
+  loadWeeklyLeaderboard();
   initAuth();
 
   // Resume a previous session after a page refresh.
