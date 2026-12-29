@@ -192,3 +192,15 @@ The existing in-memory room state still resets when the Netlify Server process r
 - O estado em tempo real das salas ainda reside em memória no processo Netlify. A base de dados guarda o histórico, mas não permite ainda recuperar uma sala ativa após reinício ou coordenar múltiplas instâncias WebSocket.
 - As partidas públicas ficam classificadas como públicas na base de dados, mas o sistema de descoberta/listagem pública de salas ainda não está implementado; a entrada continua por código.
 - A view semanal usa semanas UTC e conserva as semanas anteriores.
+
+
+## Incremento 4 — idiomas e léxico comunitário
+
+- Cada sala escolhe o idioma na criação: Português (Brasil/Portugal) ou English (US). O idioma fica fixo para todos os jogadores daquela sala.
+- O léxico português continua a aceitar palavras PT-BR e PT-PT no mesmo conjunto; o inglês usa `public/lexicon-en-US.json`, separado.
+- Palavras desconhecidas aceites automaticamente por repetição entre jogadores ou por votação ficam registadas como candidatas comunitárias.
+- Ao concluir uma partida, cada palavra/categoria é contabilizada no máximo uma vez nessa partida. Apenas partidas concluídas contam.
+- A migração `202612290004_community_lexicon.sql` promove uma entrada para `community` após aprovação em 10 partidas concluídas distintas e regista a promoção em `lexicon_promotion_history`.
+- O léxico comunitário promovido é carregado pelo servidor na criação de novas salas. Não substitui entradas `official`.
+
+Aplicar as migrações em ordem: `202612290001_initial_schema.sql` e, depois, `202612290004_community_lexicon.sql` (além das migrações intermédias já existentes no teu projeto, se aplicável).

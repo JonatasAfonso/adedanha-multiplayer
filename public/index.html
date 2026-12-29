@@ -52,6 +52,8 @@
         <article class="panel create-panel">
           <div class="panel-icon pink">＋</div><h2>Criar uma sala</h2><p>Tu és o anfitrião e controlas o início das rondas.</p>
           <label for="hostName">O teu nome</label><input id="hostName" maxlength="18" placeholder="Ex.: Sophia" autocomplete="nickname">
+          <label for="roomLanguage">Idioma da partida</label>
+          <select id="roomLanguage"><option value="pt-BR">Português (Brasil / Portugal)</option><option value="en-US">English (US)</option></select>
           <label for="maxRounds">Número máximo de rondas</label>
           <select id="maxRounds">
             <option value="5">5 rondas</option>
@@ -134,6 +136,7 @@
     <footer><span>🌈 ADEDANHA PARTY</span><span>Feito para jogar junto.</span></footer>
   </main>
   <div id="toast" class="toast" role="status"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n  <script src="/app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/app.js" defer></script>
 </body>
 </html>

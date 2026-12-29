@@ -1,10 +1,12 @@
 import { upgradeWebSocket } from "@netlify/server";
 import { randomBytes, randomUUID } from "node:crypto";
-import lexiconData from "../../public/lexicon.json" with { type: "json" };
+import ptLexicon from "../../public/lexicon.json" with { type: "json" };
+import enLexicon from "../../public/lexicon-en-US.json" with { type: "json" };
 
 const rooms = new Map();
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-const CATEGORIES = ["Nome", "Objeto", "Lugar", "Brinquedo", "Comida", "Animal", "Fruta"];
+const CATEGORIES_BY_LANGUAGE = { "pt-BR": ["Nome", "Objeto", "Lugar", "Brinquedo", "Comida", "Animal", "Fruta"], "en-US": ["Name", "Object", "Place", "Toy", "Food", "Animal", "Fruit"] };
+const lexiconFor = language => language === "en-US" ? enLexicon : ptLexicon;
 const MAX_PLAYERS = 24;
 const ROUND_SECONDS = 90;
 
@@ -24,7 +26,7 @@ async function verifySupabaseUser(accessToken) {
 function supabaseReady() {
   return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
-async function dbRequest(table, method, body, query = "") {
+async function dbRequest(table, method, body, query = "", prefer = "return=representation") {
   if (!supabaseReady()) return null;
   const base = process.env.SUPABASE_URL.replace(/\/$/, "");
   const response = await fetch(`${base}/rest/v1/${table}${query}`, {
@@ -33,7 +35,7 @@ async function dbRequest(table, method, body, query = "") {
       apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
       "Content-Type": "application/json",
-      Prefer: "return=representation"
+      Prefer: prefer
     },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
@@ -50,7 +52,7 @@ async function persistMatchCreate(room, accountId) {
     room_code: room.code,
     host_id: accountId || null,
     visibility: room.visibility || "private",
-    language: "pt-BR",
+    language: room.language || "pt-BR",
     max_rounds: room.maxRounds || 10,
     status: "lobby"
   });
@@ -93,7 +95,7 @@ async function persistRoundResults(room) {
         player_id: player.accountId,
         category_key: category,
         answer: item.answer || "",
-        normalized_answer: item.canonical || normalizeWord(item.answer || ""),
+        normalized_answer: item.canonical || normalizeWord(item.answer || "", room.language),
         validation_status: item.status,
         points: scoredItem?.points || 0
       });
@@ -125,6 +127,9 @@ async function persistMatchCompletion(room) {
     completed_at: status === "completed" ? completedAt : null,
     rounds_played: room.round
   }, `?id=eq.${room.dbMatchId}`);
+  if (status === "completed") {
+    try { await persistCommunityApprovals(room); } catch (error) { console.error("Community lexicon persistence failed:", error); }
+  }
 }
 
 function makeCode() {
@@ -150,9 +155,10 @@ function publicRoom(room) {
     letter: room.letter,
     round: room.round,
     maxRounds: room.maxRounds || 10,
+    language: room.language || "pt-BR",
     roundSeconds: ROUND_SECONDS,
     deadline: room.deadline,
-    categories: CATEGORIES,
+    categories: room.categories,
     players: [...room.players.values()].map(p => ({
       id: p.id, name: p.name, connected: p.connected,
       submitted: Boolean(p.submitted), score: p.score
@@ -178,30 +184,58 @@ function cleanRoom(room) {
   }, 30 * 60 * 1000);
 }
 
-function normalizeWord(value) {
-  return String(value || "").trim().toLocaleLowerCase("pt").normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "'")
-    .replace(/\s+/g, " ");
+function normalizeWord(value, language = "pt-BR") {
+  return String(value || "").trim().toLocaleLowerCase(language === "en-US" ? "en-US" : "pt-BR").normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "").replace(/[’']/g, "'")
+    .replace(/\\s+/g, " ");
 }
-function canonicalWord(value) {
-  const normalized = normalizeWord(value);
-  return lexiconData.aliases[normalized] || normalized;
+function canonicalWord(value, language = "pt-BR") {
+  const lexicon = lexiconFor(language);
+  const normalized = normalizeWord(value, language);
+  return lexicon.aliases[normalized] || normalized;
 }
-function validateAnswer(category, answer, letter) {
+function validateAnswer(category, answer, letter, language = "pt-BR", communityLexicon = new Set()) {
   const value = String(answer || "").trim();
-  if (!value) return { status: "empty", points: 0, reason: "Resposta em branco." };
-  const normalized = normalizeWord(value);
-  const expected = normalizeWord(letter);
+  if (!value) return { status: "empty", points: 0, reason: language === "en-US" ? "Blank answer." : "Resposta em branco." };
+  const normalized = normalizeWord(value, language);
+  const expected = normalizeWord(letter, language);
   if (!normalized.startsWith(expected)) {
-    return { status: "invalid", points: 0, reason: `A resposta não começa com ${letter}.` };
+    return { status: "invalid", points: 0, reason: language === "en-US" ? `The answer must start with ${letter}.` : `A resposta não começa com ${letter}.` };
   }
-  const known = (lexiconData.categories[category] || []).some(word => normalizeWord(word) === normalized);
+  const lexicon = lexiconFor(language);
+  const known = (lexicon.categories[category] || []).some(word => normalizeWord(word, language) === normalized)
+    || communityLexicon.has(`${category}:${normalized}`);
   if (!known) {
-    return { status: "review", points: 0, reason: "Palavra não encontrada no léxico inicial; necessita revisão." , canonical: canonicalWord(value) };
+    return { status: "review", points: 0, reason: language === "en-US" ? "Not found in the starter lexicon; community review required." : "Palavra não encontrada no léxico inicial; necessita revisão.", canonical: canonicalWord(value, language) };
   }
-  return { status: "valid", points: 0, reason: "Palavra reconhecida.", canonical: canonicalWord(value) };
+  return { status: "valid", points: 0, reason: language === "en-US" ? "Recognized word." : "Palavra reconhecida.", canonical: canonicalWord(value, language) };
 }
-
+async function loadCommunityLexicon(language) {
+  if (!supabaseReady()) return new Set();
+  try {
+    const rows = await dbRequest("lexicon_entries", "GET", undefined,
+      `?language=eq.${encodeURIComponent(language)}&status=eq.community&select=category_key,normalized_word`);
+    return new Set((rows || []).map(row => `${row.category_key}:${row.normalized_word}`));
+  } catch (error) {
+    console.error("Could not load community lexicon:", error);
+    return new Set();
+  }
+}
+async function persistCommunityApprovals(room) {
+  if (!room.dbMatchId || !room.communityWords?.size || !supabaseReady()) return;
+  for (const entry of room.communityWords.values()) {
+    const normalized = normalizeWord(entry.word, room.language);
+    const rows = await dbRequest("lexicon_entries", "POST", {
+      language: room.language, category_key: entry.category, word: entry.word,
+      normalized_word: normalized, status: "pending"
+    }, "?on_conflict=language,category_key,normalized_word", "resolution=merge-duplicates,return=representation");
+    const lexiconEntryId = rows?.[0]?.id;
+    if (!lexiconEntryId) continue;
+    await dbRequest("lexicon_game_approvals", "POST", {
+      lexicon_entry_id: lexiconEntryId, match_id: room.dbMatchId, approved: true
+    }, "?on_conflict=lexicon_entry_id,match_id", "resolution=ignore-duplicates,return=minimal");
+  }
+}
 
 async function scoreRound(room, reason) {
   const validated = room.validated;
@@ -225,7 +259,7 @@ async function scoreRound(room, reason) {
   for (const p of room.players.values()) {
     let roundPoints = 0;
     const breakdown = {};
-    for (const category of CATEGORIES) {
+    for (const category of room.categories) {
       const item = validated.get(p.id)[category];
       const key = `${category}:${item.canonical}`;
       let points = item.status === "valid" ? (counts.get(key) === 1 ? 10 : 5) : 0;
@@ -242,7 +276,7 @@ async function scoreRound(room, reason) {
     scores.push({ playerId: p.id, name: p.name, roundPoints, total: p.score, speedBonus, breakdown });
   }
   scores.sort((a,b) => b.total-a.total);
-  room.results = { reason, scores, validationVersion: lexiconData.version, speedWinnerId: firstSubmitter?.id || null };
+  room.results = { reason, scores, validationVersion: lexiconFor(room.language).version, speedWinnerId: firstSubmitter?.id || null };
   room.phase = "results"; room.deadline = null; room.voteItems = [];
   try { await persistRoundResults(room); } catch (error) { console.error(error); }
   if (room.round >= (room.maxRounds || 10)) {
@@ -262,9 +296,9 @@ async function closeRound(room, reason) {
   const reviewGroups = new Map();
   for (const p of room.players.values()) {
     const perCategory = {};
-    for (const category of CATEGORIES) {
+    for (const category of room.categories) {
       const answer = p.submitted ? String(p.answers?.[category] || "").trim() : "";
-      const result = validateAnswer(category, answer, room.letter);
+      const result = validateAnswer(category, answer, room.letter, room.language, room.communityLexicon);
       const item = { answer, category, ...result };
       perCategory[category] = item;
       if (result.status === "review") {
@@ -275,13 +309,15 @@ async function closeRound(room, reason) {
     }
     validated.set(p.id, perCategory);
   }
+  room.communityWords ||= new Map();
   // An unknown answer submitted by multiple players is accepted automatically.
   for (const group of reviewGroups.values()) {
     if (group.authorIds.length > 1) {
       for (const pid of group.authorIds) {
         const item = validated.get(pid)[group.category];
-        item.status = "valid"; item.reason = "Aceite automaticamente: repetida por mais de um jogador.";
+        item.status = "valid"; item.reason = room.language === "en-US" ? "Automatically accepted: submitted by multiple players." : "Aceite automaticamente: repetida por mais de um jogador.";
       }
+      room.communityWords.set(`${group.category}:${group.canonical}`, { category: group.category, word: group.answer });
     }
   }
   const pending = [...reviewGroups.values()].filter(g => g.authorIds.length === 1);
@@ -309,7 +345,13 @@ async function finalizeVotes(room) {
     const target = room.validated.get(item.authorIds[0])?.[item.category];
     if (target) {
       target.status = accepted ? "valid" : "invalid";
-      target.reason = accepted ? "Aceite pela votação dos participantes." : "Rejeitada pela votação dos participantes.";
+      target.reason = accepted
+        ? (room.language === "en-US" ? "Accepted by player vote." : "Aceite pela votação dos participantes.")
+        : (room.language === "en-US" ? "Rejected by player vote." : "Rejeitada pela votação dos participantes.");
+      if (accepted) {
+        room.communityWords ||= new Map();
+        room.communityWords.set(`${item.category}:${item.canonical}`, { category: item.category, word: item.answer });
+      }
     }
   }
   await scoreRound(room, "voted");
@@ -336,8 +378,13 @@ async function handleMessage(socket, raw, session) {
       dbMatchId: null, dbRoundId: null,
       maxRounds: Math.min(26, Math.max(1, Number.parseInt(msg.maxRounds, 10) || 10)),
       visibility: msg.visibility === "public" ? "public" : "private",
+      language: msg.language === "en-US" ? "en-US" : "pt-BR",
+      categories: CATEGORIES_BY_LANGUAGE[msg.language === "en-US" ? "en-US" : "pt-BR"],
+      communityWords: new Map(),
+      communityLexicon: new Set(),
       startedAt: null
     };
+    room.communityLexicon = await loadCommunityLexicon(room.language);
     room.players.set(id, { id, name, accountId: account?.id || null, reconnectToken, socket, connected: true, submitted: false, answers: {}, score: 0 });
     rooms.set(code, room);
     try { await persistMatchCreate(room, account?.id); }
@@ -421,7 +468,7 @@ async function handleMessage(socket, raw, session) {
     if (room.phase !== "playing") return fail(socket, "Não há nenhuma ronda ativa.");
     if (player.submitted) return fail(socket, "Já entregaste as tuas respostas.");
     const answers = {};
-    for (const category of CATEGORIES) {
+    for (const category of room.categories) {
       const value = String(msg.answers?.[category] || "").trim().slice(0, 40);
       answers[category] = value;
     }

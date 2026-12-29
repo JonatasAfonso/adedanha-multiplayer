@@ -1,6 +1,17 @@
 (() => {
   const $ = id => document.getElementById(id);
   const categories = ["Nome", "Objeto", "Lugar", "Brinquedo", "Comida", "Animal", "Fruta"];
+  const categoryIcons = ["👤","📦","📍","🧸","🍕","🐾","🍓"];
+  const categoryLabels = {
+    "pt-BR": ["Nome", "Objeto", "Lugar", "Brinquedo", "Comida", "Animal", "Fruta"],
+    "en-US": ["Name", "Object", "Place", "Toy", "Food", "Animal", "Fruit"]
+  };
+  const uiText = {
+    "pt-BR": { round:"RONDA", delivered:"entregues", submitted:"Respostas entregues! Aguarda pela ronda terminar.", prompt:"Sê rápido, mas pensa bem! 🚀", valid:"Válida", invalid:"Letra incorreta", review:"Revisão", empty:"Em branco", next:"Próxima ronda →", finish:"Finalizar partida 🏆", waiting:"O anfitrião vai iniciar a próxima ronda.", hostReady:"És o anfitrião. Quando estiverem prontos, avança!" },
+    "en-US": { round:"ROUND", delivered:"submitted", submitted:"Answers submitted! Wait for the round to end.", prompt:"Be quick, but think carefully! 🚀", valid:"Valid", invalid:"Wrong letter", review:"Review", empty:"Blank", next:"Next round →", finish:"Finish game 🏆", waiting:"The host will start the next round.", hostReady:"You are the host. Start when everyone is ready!" }
+  };
+  const labelsFor = room => categoryLabels[room?.language || "pt-BR"] || categoryLabels["pt-BR"];
+  const textFor = room => uiText[room?.language || "pt-BR"] || uiText["pt-BR"];
   const views = ["homeView", "roomView", "gameView", "votingView", "resultsView", "finishedView"];
   const votedItems = new Set();
   let ws, currentRoom = null, playerId = null, reconnectToken = null, isHost = false;
@@ -172,10 +183,10 @@
   }
   let renderedRoundKey = null;
   function renderGame(room) {
-    $("roundLabel").textContent = `RONDA ${room.round}`;
+    $("roundLabel").textContent = `${textFor(room).round} ${room.round} / ${room.maxRounds || 10}`;
     $("gameLetter").textContent = room.letter || "?";
     const submitted = room.players.filter(p => p.submitted).length;
-    $("submittedCount").textContent = `${submitted}/${room.players.length} entregues`;
+    $("submittedCount").textContent = `${submitted}/${room.players.length} ${textFor(room).delivered}`;
     const me = room.players.find(p => p.id === playerId);
     const locked = Boolean(me?.submitted);
     const roundKey = `${room.code}:${room.round}:${room.letter}`;
@@ -184,16 +195,16 @@
       $("answersForm").replaceChildren();
       categories.forEach((category, i) => {
         const wrap = document.createElement("div"); wrap.className = "answer-field";
-        const label = document.createElement("label"); label.htmlFor = `answer-${i}`; label.textContent = `${["👤","📦","📍","🧸","🍕","🐾","🍓"][i]} ${category}`;
+        const label = document.createElement("label"); label.htmlFor = `answer-${i}`; label.textContent = `${categoryIcons[i]} ${category}`;
         const input = document.createElement("input"); input.id = `answer-${i}`; input.name = category; input.maxLength = 40;
         input.placeholder = `${room.letter}…`; input.autocomplete = "off"; input.disabled = locked;
         wrap.append(label, input); $("answersForm").append(wrap);
       });
     }
-    categories.forEach((category, i) => { const input = $(`answer-${i}`); if (input) input.disabled = locked; });
+    labelsFor(room).forEach((category, i) => { const input = $(`answer-${i}`); if (input) input.disabled = locked; });
     $("submitBtn").disabled = locked; $("stopBtn").disabled = locked;
     $("spectatorNotice").classList.toggle("hidden", !locked);
-    $("gameMessage").textContent = locked ? "Respostas entregues! Aguarda pela ronda terminar." : "Sê rápido, mas pensa bem! 🚀";
+    $("gameMessage").textContent = locked ? textFor(room).submitted : textFor(room).prompt;
     updateTimer(room.deadline);
   }
   function updateTimer(deadline) {
@@ -208,7 +219,7 @@
   }
   function collectAnswers() {
     const answers = {};
-    categories.forEach((c, i) => answers[c] = $(`answer-${i}`)?.value || "");
+    labelsFor(currentRoom).forEach((c, i) => answers[c] = $(`answer-${i}`)?.value || "");
     return answers;
   }
   function renderResults(room) {
@@ -227,13 +238,13 @@
     });
     $("answersReview").replaceChildren();
     const mine = results.scores.find(s => s.playerId === playerId);
-    if (mine) categories.forEach(c => {
+    if (mine) labelsFor(room).forEach(c => {
       const item = mine.breakdown[c]; const row = document.createElement("div"); row.className = "answer-review-row";
       const title = document.createElement("strong"); title.textContent = c;
       const answer = document.createElement("span"); answer.textContent = item.answer || "—";
       const pts = document.createElement("small"); pts.textContent = `+${item.points}`;
       const status = document.createElement("em");
-      const labels = { valid: "Válida", invalid: "Letra incorreta", review: "Revisão", empty: "Em branco" };
+      const labels = { valid: textFor(room).valid, invalid: textFor(room).invalid, review: textFor(room).review, empty: textFor(room).empty };
       status.className = `answer-status status-${item.status || "empty"}`;
       status.textContent = labels[item.status] || "Sem validação";
       const reason = document.createElement("small"); reason.className = "answer-reason";
@@ -241,9 +252,9 @@
       row.append(title, answer, status, pts, reason); $("answersReview").append(row);
     });
     $("nextBtn").classList.toggle("hidden", !isHost);
-    $("nextBtn").textContent = room.round >= (room.maxRounds || 10) ? "Finalizar partida 🏆" : "Próxima ronda →";
+    $("nextBtn").textContent = room.round >= (room.maxRounds || 10) ? textFor(room).finish : textFor(room).next;
     $("backLobbyBtn").classList.toggle("hidden", isHost);
-    $("nextRoundHint").textContent = isHost ? "És o anfitrião. Quando estiverem prontos, avança!" : "O anfitrião vai iniciar a próxima ronda.";
+    $("nextRoundHint").textContent = isHost ? textFor(room).hostReady : textFor(room).waiting;
   }
 
 
@@ -295,7 +306,8 @@
     $("createBtn").disabled = true;
     const maxRounds = Number($("maxRounds").value || 10);
     const visibility = $("matchVisibility").value === "public" ? "public" : "private";
-    connect(() => send("create", { name, accessToken: token, maxRounds, visibility }));
+    const language = $("roomLanguage")?.value === "en-US" ? "en-US" : "pt-BR";
+    connect(() => send("create", { name, accessToken: token, maxRounds, visibility, language }));
   });
   $("joinBtn").addEventListener("click", async () => {
     const name = authUser ? (authUser.user_metadata?.display_name || authUser.user_metadata?.username) : $("joinName").value.trim();
