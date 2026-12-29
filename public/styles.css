@@ -104,3 +104,8 @@
 .challenge-area input[type="datetime-local"]{width:100%;margin:7px 0 12px}
 .challenge-area h4{margin:18px 0 8px}
 @media(max-width:700px){.increment9-grid{grid-template-columns:1fr}}
+
+/* Open Source program: visible Netlify attribution */
+.netlify-credit { font-size: 11px; opacity: .82; }
+.netlify-credit a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.netlify-credit a:hover { opacity: .75; }

@@ -1,4 +1,4 @@
-# Adedanha Party 3.0 — Multiplayer
+# Adedanha Party 4.0 — Multiplayer
 
 Jogo de Adedanha em tempo real com HTML, CSS, JavaScript e WebSockets, preparado para Netlify Server.
 
@@ -267,3 +267,34 @@ Confirma em **Database → Replication** que `notifications`, `friend_challenges
 - A hora é convertida do fuso horário local do navegador para UTC no armazenamento.
 - O estado das salas continua em memória no Netlify Server. Um reinício pode perder uma sala, mesmo que o convite ou o agendamento permaneça na base de dados.
 - As notificações e o Realtime dependem de Supabase configurado, migrações aplicadas e sessão autenticada.
+
+
+---
+
+## Open Source e participação
+
+O Adedanha Party é um projeto open source comunitário, atualmente sem finalidade
+comercial. Não é vendido como produto nem oferece, nesta versão, funcionalidades
+pagas. Se este modelo mudar no futuro, a documentação e a elegibilidade para
+programas de apoio serão revistas.
+
+- **Licença:** [MIT](LICENSE), aprovada pela Open Source Initiative (OSI).
+- **Código de Conduta:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), na raiz do repositório.
+- **Atribuição Netlify:** a página principal inclui a indicação “This site is powered by Netlify” com ligação para https://www.netlify.com/.
+
+A licença MIT permite utilização, modificação e redistribuição do código, incluindo
+uso comercial por terceiros, desde que os avisos de copyright e licença sejam
+mantidos. A declaração de projeto não comercial descreve a intenção atual dos
+responsáveis pelo Adedanha Party; não altera os termos da licença MIT.
+
+## Checklist para publicação e avaliação pela Netlify
+
+1. Publicar o repositório através de **Netlify → Add new project → Import an existing project**.
+2. Confirmar que o build usa `public` como publish directory e que o Netlify Server está disponível para o projeto.
+3. Configurar no ambiente do servidor as variáveis `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY`.
+4. Aplicar todas as migrações SQL existentes em `supabase/migrations/`, pela ordem cronológica.
+5. Configurar os URLs de autenticação permitidos no Supabase para o domínio Netlify publicado.
+6. Testar criação e entrada numa sala em dois browsers/dispositivos, autenticação, ranking, desafios e notificações.
+7. Copiar o endereço público `https://<nome-do-site>.netlify.app` e enviá-lo como resposta à equipa do programa Open Source.
+
+**Nota de segurança:** nunca publicar o ficheiro `.env`, a chave `SUPABASE_SERVICE_ROLE_KEY` ou outras credenciais. O ficheiro `.env.example` contém apenas nomes e valores de exemplo.

@@ -1,45 +1,54 @@
-# Code of Conduct
+# Código de Conduta
 
-## Our Pledge
+## O nosso compromisso
 
-We are committed to making participation in the Adedanha Multiplayer project a welcoming, respectful, and inclusive experience for everyone.
+Como membros, colaboradores e responsáveis pelo projeto Adedanha Party,
+comprometemo-nos a tornar a participação uma experiência acolhedora e respeitosa
+para todas as pessoas, independentemente da idade, deficiência, aparência física,
+origem, identidade ou expressão de género, experiência, educação, condição
+socioeconómica, nacionalidade, religião ou orientação sexual.
 
-We welcome contributions from people of all backgrounds, experience levels, and perspectives.
+Comprometemo-nos a agir e interagir de forma a contribuir para uma comunidade
+aberta, amigável, diversa e saudável.
 
-## Expected Behavior
+## Comportamentos esperados
 
-All participants are expected to:
+- Demonstrar empatia, respeito e cordialidade.
+- Respeitar opiniões, experiências e pontos de vista diferentes.
+- Aceitar críticas construtivas e fazê-las de forma respeitosa.
+- Dar prioridade ao bem-estar da comunidade.
+- Usar linguagem inclusiva e adequada a um projeto que pode ser utilizado por
+  pessoas de diferentes idades.
+- Respeitar a privacidade e não divulgar dados pessoais de outras pessoas.
 
-- Be respectful and considerate.
-- Communicate constructively and professionally.
-- Accept constructive feedback gracefully.
-- Focus on what is best for the community.
-- Respect different opinions and experiences.
+## Comportamentos inaceitáveis
 
-## Unacceptable Behavior
+- Assédio, intimidação, insultos ou ataques pessoais.
+- Comentários discriminatórios ou sexualizados indesejados.
+- Publicação de informações privadas de terceiros sem autorização.
+- Ameaças, perseguição ou contacto abusivo.
+- Spam, sabotagem deliberada ou comportamento que perturbe repetidamente a
+  comunidade.
+- Qualquer outra conduta que seja razoavelmente considerada inadequada num
+  ambiente público e colaborativo.
 
-The following behaviors are not acceptable:
+## Aplicação
 
-- Harassment, discrimination, or personal attacks.
-- Offensive or inappropriate comments.
-- Trolling, intimidation, or deliberate disruption.
-- Publishing private information without permission.
-- Any conduct that creates an unsafe or hostile environment.
+Os responsáveis pelo projeto podem remover conteúdo, restringir participação ou
+tomar outras medidas proporcionais perante comportamentos inaceitáveis.
 
-## Reporting Issues
+Os casos podem ser comunicados de forma privada aos responsáveis através dos
+canais de contacto disponibilizados no repositório GitHub do Adedanha Party.
+As denúncias serão analisadas com discrição e tratadas com respeito pela
+privacidade das pessoas envolvidas.
 
-If you experience or witness unacceptable behavior, please report it through the project's GitHub repository by contacting the maintainer privately.
+## Âmbito
 
-Reports will be reviewed and handled as fairly and confidentially as possible.
+Este código aplica-se aos espaços do projeto e às interações públicas ou privadas
+relacionadas com o Adedanha Party, incluindo repositório, issues, pull requests,
+discussões e canais oficiais da comunidade.
 
-## Enforcement
+## Atribuição
 
-Project maintainers are responsible for clarifying and enforcing this Code of Conduct.
-
-Depending on the severity of the violation, actions may include a warning, removal of inappropriate content, temporary restrictions, or permanent exclusion from the project.
-
-## Scope
-
-This Code of Conduct applies to all project spaces, including the GitHub repository, issue discussions, pull requests, and other community spaces related to Adedanha Multiplayer.
-
-Thank you for helping make this project a welcoming place for everyone.
+Este código de conduta é inspirado no
+[Contributor Covenant, versão 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
