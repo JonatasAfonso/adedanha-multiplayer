@@ -25,3 +25,20 @@
 .auth-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .auth-panel .tiny-note { margin: 12px 0 0; }
 @media (max-width: 640px) { .auth-fields { grid-template-columns: 1fr; } }
+
+/* UI refresh: language flags, segmented settings and account modal */
+.header-tools{display:flex;align-items:center;gap:10px}
+.ui-language{display:flex;gap:4px;padding:4px;background:#f2eefb;border-radius:999px}
+.flag-btn{border:0;background:transparent;border-radius:999px;padding:7px 10px;font-size:18px;cursor:pointer;line-height:1}
+.flag-btn.selected{background:#fff;box-shadow:0 2px 8px #2b203014}
+.account-open-btn{border:1px solid #e9e3ef;background:#fff;border-radius:999px;padding:10px 14px;font-weight:900;color:var(--ink);cursor:pointer}
+.choice-group{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0 15px}
+.choice-btn{border:1.5px solid #e9e4ef;background:#fff;color:var(--ink);border-radius:12px;padding:10px 13px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;transition:.15s}
+.choice-btn.selected{background:#f1edff;border-color:#9582e2;box-shadow:0 0 0 2px #9582e222}
+.flag-choice .choice-btn{flex:1}
+.modal-backdrop{position:fixed;inset:0;background:#211a32a6;backdrop-filter:blur(5px);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-card{position:relative;width:min(620px,100%);max-height:90vh;overflow:auto;margin:0!important;box-shadow:0 24px 80px #211a3240}
+.modal-close{position:absolute;right:18px;top:18px;border:0;border-radius:50%;width:36px;height:36px;background:#f1edff;color:var(--ink);font-weight:900;cursor:pointer}
+.auth-fields>div{display:grid;gap:8px}
+@media(max-width:760px){.topbar{flex-wrap:wrap;height:auto;padding:14px 0;gap:10px}.header-tools{margin-left:auto}.online-pill{order:3}.global-actions{order:4;width:100%}}
+@media(max-width:500px){.account-open-btn{font-size:11px;padding:8px 10px}.flag-btn{padding:6px 8px}.choice-btn{padding:9px 10px}}

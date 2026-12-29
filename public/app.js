@@ -12,6 +12,35 @@
   };
   const labelsFor = room => categoryLabels[room?.language || "pt-BR"] || categoryLabels["pt-BR"];
   const textFor = room => uiText[room?.language || "pt-BR"] || uiText["pt-BR"];
+  const translations = {"pt-BR": {"online": "JOGO MULTIPLAYER", "eyebrow": "🎉 CHAME A FAMÍLIA E OS AMIGOS", "heroTitle": "Quem é o mais<br><em>rápido</em> no alfabeto?", "heroDesc": "Crie uma sala, compartilhe o código e comece uma partida de Adedanha em tempo real!", "createTitle": "Criar uma sala", "createDesc": "Você é o anfitrião e controla o início das rodadas.", "yourName": "Seu nome", "rounds": "Número máximo de rodadas", "matchType": "Tipo de partida", "private": "Privada", "public": "Pública", "create": "Criar sala", "joinTitle": "Entrar numa sala", "joinDesc": "Já tem um código? Entre na partida dos seus amigos.", "joinName": "Seu nome", "roomCode": "Código da sala", "join": "Entrar na sala", "footerTag": "🌈 Grátis para jogar • Sem instalar nada • Funciona no celular e computador", "account": "Conta de jogador", "accountIntro": "Crie uma conta gratuita para ter um perfil permanente e participar do ranking semanal.", "username": "Nome de usuário", "displayName": "Nome público", "email": "E-mail", "password": "Senha", "authGuest": "Você pode continuar como convidado em uma partida privada.", "accountButton": "Conta", "roundSuffix": "rodadas", "roomLanguage": "Idioma da partida"}, "en-US": {"online": "MULTIPLAYER GAME", "eyebrow": "🎉 GATHER FAMILY AND FRIENDS", "heroTitle": "Who is the<br><em>fastest</em> with the alphabet?", "heroDesc": "Create a room, share the code and start a real-time Adedanha game!", "createTitle": "Create a room", "createDesc": "You are the host and control when rounds begin.", "yourName": "Your name", "rounds": "Maximum rounds", "matchType": "Match type", "private": "Private", "public": "Public", "create": "Create room", "joinTitle": "Join a room", "joinDesc": "Have a code? Join your friends' game.", "joinName": "Your name", "roomCode": "Room code", "join": "Join room", "footerTag": "🌈 Free to play • No installation • Works on mobile and desktop", "account": "Player account", "accountIntro": "Create a free account for a permanent profile and weekly leaderboard access.", "username": "Username", "displayName": "Display name", "email": "Email", "password": "Password", "authGuest": "You can continue as a guest in a private match.", "accountButton": "Account", "roundSuffix": "rounds", "roomLanguage": "Game language"}};
+  let uiLanguage = "pt-BR";
+  let selectedRoomLanguage = "pt-BR";
+  let selectedRounds = 10;
+  let selectedVisibility = "private";
+  function applyUiLanguage(language) {
+    uiLanguage = language === "en-US" ? "en-US" : "pt-BR";
+    const t = translations[uiLanguage];
+    document.documentElement.lang = uiLanguage;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.dataset.i18n;
+      if (t[key]) el.innerHTML = t[key];
+    });
+    document.querySelectorAll("[data-ui-lang]").forEach(btn => btn.classList.toggle("selected", btn.dataset.uiLang === uiLanguage));
+    $("accountButtonText").textContent = authUser ? (uiLanguage === "en-US" ? "My account" : "Minha conta") : t.accountButton;
+    $("authTitle").textContent = t.account;
+    $("authSubmitBtn").textContent = authMode === "signup" ? (uiLanguage === "en-US" ? "Create account" : "Criar conta") : (uiLanguage === "en-US" ? "Sign in" : "Entrar");
+    $("authModeBtn").textContent = authMode === "signup" ? (uiLanguage === "en-US" ? "I already have an account" : "Já tenho conta") : (uiLanguage === "en-US" ? "Create account" : "Criar conta");
+    $("authResetBtn").textContent = uiLanguage === "en-US" ? "Reset password" : "Recuperar senha";
+    $("authLogoutBtn").textContent = uiLanguage === "en-US" ? "Sign out" : "Terminar sessão";
+    $("authCloseBtn").setAttribute("aria-label", uiLanguage === "en-US" ? "Close" : "Fechar");
+    $("authUsername").placeholder = uiLanguage === "en-US" ? "e.g. player_123" : "Ex.: jogador_123";
+    $("authDisplayName").placeholder = uiLanguage === "en-US" ? "Your public game name" : "Como aparecerá no jogo";
+    $("authEmail").placeholder = uiLanguage === "en-US" ? "you@email.com" : "teu@email.com";
+    $("authPassword").placeholder = uiLanguage === "en-US" ? "At least 8 characters" : "Mínimo de 8 caracteres";
+  }
+  function selectOption(selector, attr, value) {
+    document.querySelectorAll(selector).forEach(btn => btn.classList.toggle("selected", btn.dataset[attr] === String(value)));
+  }
   const views = ["homeView", "roomView", "gameView", "votingView", "resultsView", "finishedView"];
   const votedItems = new Set();
   let ws, currentRoom = null, playerId = null, reconnectToken = null, isHost = false;
@@ -52,9 +81,10 @@
     $("authResetBtn").classList.toggle("hidden", loggedIn);
     $("authLogoutBtn").classList.toggle("hidden", !loggedIn);
     $("authStatus").textContent = loggedIn
-      ? `Sessão iniciada como ${authUser.email}. A tua conta está autenticada.`
-      : authMode === "signup" ? "Registo gratuito. Confirma o e-mail se essa opção estiver ativa no Supabase." : "Entra com o teu e-mail e palavra-passe.";
-    $("authSubmitBtn").textContent = authMode === "signup" ? "Criar conta" : "Entrar";
+      ? (uiLanguage === "en-US" ? `Signed in as ${authUser.email}. Your account is authenticated.` : `Sessão iniciada como ${authUser.email}. A tua conta está autenticada.`)
+      : authMode === "signup" ? (uiLanguage === "en-US" ? "Free registration. Confirm your email if enabled in Supabase." : "Registo gratuito. Confirma o e-mail se essa opção estiver ativa no Supabase.") : (uiLanguage === "en-US" ? "Sign in with your email and password." : "Entra com o teu e-mail e palavra-passe.");
+    $("accountButtonText").textContent = loggedIn ? (uiLanguage === "en-US" ? "My account" : "Minha conta") : translations[uiLanguage].accountButton;
+    $("authSubmitBtn").textContent = authMode === "signup" ? (uiLanguage === "en-US" ? "Create account" : "Criar conta") : (uiLanguage === "en-US" ? "Sign in" : "Entrar");
     $("authPassword").autocomplete = authMode === "signup" ? "new-password" : "current-password";
   }
   async function accessToken() {
@@ -88,7 +118,7 @@
       } else {
         const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        authUser = data.user; renderAuthState(); toast("Sessão iniciada!");
+        authUser = data.user; renderAuthState(); $("authModal").classList.add("hidden"); toast(uiLanguage === "en-US" ? "Signed in!" : "Sessão iniciada!");
       }
     } catch (error) {
       toast(error.message || "Não foi possível autenticar.");
@@ -304,9 +334,9 @@
     if (!name) return toast("Escreve o teu nome primeiro.");
     const token = await accessToken();
     $("createBtn").disabled = true;
-    const maxRounds = Number($("maxRounds").value || 10);
-    const visibility = $("matchVisibility").value === "public" ? "public" : "private";
-    const language = $("roomLanguage")?.value === "en-US" ? "en-US" : "pt-BR";
+    const maxRounds = selectedRounds;
+    const visibility = selectedVisibility;
+    const language = selectedRoomLanguage;
     connect(() => send("create", { name, accessToken: token, maxRounds, visibility, language }));
   });
   $("joinBtn").addEventListener("click", async () => {
@@ -362,6 +392,22 @@
     if (supabaseClient) await supabaseClient.auth.signOut();
     authUser = null; renderAuthState(); toast("Sessão terminada.");
   });
+  document.querySelectorAll("[data-ui-lang]").forEach(btn => btn.addEventListener("click", () => applyUiLanguage(btn.dataset.uiLang)));
+  document.querySelectorAll("[data-room-language]").forEach(btn => btn.addEventListener("click", () => {
+    selectedRoomLanguage = btn.dataset.roomLanguage; selectOption("[data-room-language]", "roomLanguage", selectedRoomLanguage);
+  }));
+  document.querySelectorAll("[data-rounds]").forEach(btn => btn.addEventListener("click", () => {
+    selectedRounds = Number(btn.dataset.rounds); selectOption("[data-rounds]", "rounds", selectedRounds);
+  }));
+  document.querySelectorAll("[data-visibility]").forEach(btn => btn.addEventListener("click", () => {
+    selectedVisibility = btn.dataset.visibility; selectOption("[data-visibility]", "visibility", selectedVisibility);
+  }));
+  $("accountOpenBtn").addEventListener("click", () => {
+    $("authModal").classList.remove("hidden"); $("authEmail").focus();
+  });
+  $("authCloseBtn").addEventListener("click", () => $("authModal").classList.add("hidden"));
+  $("authModal").addEventListener("click", event => { if (event.target === $("authModal")) $("authModal").classList.add("hidden"); });
+  applyUiLanguage("pt-BR");
   initAuth();
 
   // Resume a previous session after a page refresh.

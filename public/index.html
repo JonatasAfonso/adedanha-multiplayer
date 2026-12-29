@@ -12,70 +12,49 @@
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="/" aria-label="Adedanha Party início"><span class="brand-mark">A!</span><span>ADEDANHA<br><small>PARTY</small></span></a>
-      <div class="online-pill"><i></i> JOGO MULTIPLAYER</div><div class="global-actions"><button id="globalLeaveBtn" class="copy-btn hidden" type="button">Sair da sala</button><button id="globalFinishBtn" class="copy-btn hidden" type="button">Finalizar jogatina</button></div>
+      <div class="online-pill"><i></i><span data-i18n="online">JOGO MULTIPLAYER</span></div><div class="header-tools"><div class="ui-language" role="group" aria-label="Interface language"><button type="button" class="flag-btn selected" data-ui-lang="pt-BR" aria-label="Português">🇧🇷</button><button type="button" class="flag-btn" data-ui-lang="en-US" aria-label="English">🇺🇸</button></div><button id="accountOpenBtn" class="account-open-btn" type="button">👤 <span id="accountButtonText">Conta</span></button></div><div class="global-actions"><button id="globalLeaveBtn" class="copy-btn hidden" type="button">Sair da sala</button><button id="globalFinishBtn" class="copy-btn hidden" type="button">Finalizar jogatina</button></div>
     </header>
 
     <section id="homeView" class="view">
       <div class="hero">
         <div class="hero-copy">
-          <span class="eyebrow">🎉 CHAMA A FAMÍLIA E OS AMIGOS</span>
-          <h1>Quem é o mais<br><em>rápido</em> no alfabeto?</h1>
-          <p>Cria uma sala, partilha o código e começa uma partida de Adedanha em tempo real!</p>
+          <span class="eyebrow" data-i18n="eyebrow">🎉 CHAMA A FAMÍLIA E OS AMIGOS</span>
+          <h1 data-i18n="heroTitle">Quem é o mais<br><em>rápido</em> no alfabeto?</h1>
+          <p data-i18n="heroDesc">Cria uma sala, partilha o código e começa uma partida de Adedanha em tempo real!</p>
         </div>
         <div class="hero-art" aria-hidden="true"><div class="sunburst">✦</div><div class="big-letter">A</div><div class="art-tag">STOP! ✋</div><div class="mini-star star-a">★</div><div class="mini-star star-b">✦</div></div>
       </div>
-      <article id="authPanel" class="panel auth-panel">
-        <div class="panel-icon purple">👤</div>
-        <h2>Conta de jogador</h2>
-        <p>Cria uma conta gratuita para teres um perfil permanente e poderes participar no ranking semanal.</p>
-        <div class="auth-fields">
-          <div id="authNameFields">
-            <label for="authUsername">Nome de utilizador</label>
-            <input id="authUsername" maxlength="18" placeholder="Ex.: jogador_123" autocomplete="username">
-            <label for="authDisplayName">Nome público</label>
-            <input id="authDisplayName" maxlength="24" placeholder="Como aparecerás no jogo">
-          </div>
-          <label for="authEmail">E-mail</label>
-          <input id="authEmail" type="email" placeholder="teu@email.com" autocomplete="email">
-          <label for="authPassword">Palavra-passe</label>
-          <input id="authPassword" type="password" minlength="8" placeholder="Mínimo de 8 caracteres" autocomplete="current-password">
-        </div>
-        <div class="auth-actions">
-          <button id="authSubmitBtn" class="btn btn-primary" type="button">Criar conta</button>
-          <button id="authModeBtn" class="copy-btn" type="button">Já tenho conta</button>
-          <button id="authResetBtn" class="copy-btn" type="button">Recuperar palavra-passe</button>
-          <button id="authLogoutBtn" class="copy-btn hidden" type="button">Terminar sessão</button>
-        </div>
-        <p id="authStatus" class="tiny-note" aria-live="polite">Podes continuar como convidado numa partida privada.</p>
-      </article>
       <div class="entry-grid">
         <article class="panel create-panel">
-          <div class="panel-icon pink">＋</div><h2>Criar uma sala</h2><p>Tu és o anfitrião e controlas o início das rondas.</p>
-          <label for="hostName">O teu nome</label><input id="hostName" maxlength="18" placeholder="Ex.: Sophia" autocomplete="nickname">
-          <label for="roomLanguage">Idioma da partida</label>
-          <select id="roomLanguage"><option value="pt-BR">Português (Brasil / Portugal)</option><option value="en-US">English (US)</option></select>
-          <label for="maxRounds">Número máximo de rondas</label>
-          <select id="maxRounds">
-            <option value="5">5 rondas</option>
-            <option value="10" selected>10 rondas</option>
-            <option value="15">15 rondas</option>
-            <option value="26">26 rondas</option>
-          </select>
-          <label for="matchVisibility">Tipo de partida</label>
-          <select id="matchVisibility">
-            <option value="private" selected>Privada — por convite</option>
-            <option value="public">Pública</option>
-          </select>
-          <button id="createBtn" class="btn btn-primary">Criar sala <span>→</span></button>
+          <div class="panel-icon pink">＋</div><h2 data-i18n="createTitle">Criar uma sala</h2><p data-i18n="createDesc">Tu és o anfitrião e controlas o início das rondas.</p>
+          <label for="hostName" data-i18n="yourName">O teu nome</label><input id="hostName" maxlength="18" placeholder="Ex.: Sophia" autocomplete="nickname">
+          <label data-i18n="matchLanguage">Idioma da partida</label>
+          <div class="choice-group flag-choice" role="group" aria-label="Idioma da partida">
+            <button type="button" class="choice-btn selected" data-room-language="pt-BR">🇧🇷 Português</button>
+            <button type="button" class="choice-btn" data-room-language="en-US">🇺🇸 English</button>
+          </div>
+          <label data-i18n="rounds">Número máximo de rondas</label>
+          <div class="choice-group" role="group" aria-label="Número máximo de rondas">
+            <button type="button" class="choice-btn" data-rounds="5">5</button>
+            <button type="button" class="choice-btn selected" data-rounds="10">10</button>
+            <button type="button" class="choice-btn" data-rounds="15">15</button>
+            <button type="button" class="choice-btn" data-rounds="26">26</button>
+          </div>
+          <label data-i18n="matchType">Tipo de partida</label>
+          <div class="choice-group" role="group" aria-label="Tipo de partida">
+            <button type="button" class="choice-btn selected" data-visibility="private">🔒 <span data-i18n="private">Privada</span></button>
+            <button type="button" class="choice-btn" data-visibility="public">🌍 <span data-i18n="public">Pública</span></button>
+          </div>
+          <button id="createBtn" class="btn btn-primary"><span data-i18n="create">Criar sala</span> <span>→</span></button>
         </article>
         <article class="panel join-panel">
-          <div class="panel-icon yellow">🚪</div><h2>Entrar numa sala</h2><p>Já tens um código? Entra na partida dos teus amigos.</p>
-          <label for="joinName">O teu nome</label><input id="joinName" maxlength="18" placeholder="Como te chamam?" autocomplete="nickname">
-          <label for="roomCode">Código da sala</label><input id="roomCode" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off">
-          <button id="joinBtn" class="btn btn-dark">Entrar na sala <span>→</span></button>
+          <div class="panel-icon yellow">🚪</div><h2 data-i18n="joinTitle">Entrar numa sala</h2><p data-i18n="joinDesc">Já tens um código? Entra na partida dos teus amigos.</p>
+          <label for="joinName" data-i18n="joinName">O teu nome</label><input id="joinName" maxlength="18" placeholder="Como te chamam?" autocomplete="nickname">
+          <label for="roomCode" data-i18n="roomCode">Código da sala</label><input id="roomCode" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off">
+          <button id="joinBtn" class="btn btn-dark"><span data-i18n="join">Entrar na sala</span> <span>→</span></button>
         </article>
       </div>
-      <p class="tiny-note">🌈 Grátis para jogar • Sem instalar nada • Funciona no telemóvel e computador</p>
+      <p class="tiny-note" data-i18n="footerTag">🌈 Grátis para jogar • Sem instalar nada • Funciona no telemóvel e computador</p>
     </section>
 
     <section id="roomView" class="view hidden">
@@ -133,8 +112,35 @@
       <div class="results-footer"><p id="nextRoundHint">Prontos para a próxima?</p><button id="nextBtn" class="btn btn-primary">Próxima ronda <span>→</span></button><button id="backLobbyBtn" class="btn btn-dark hidden">Voltar à sala</button></div>
     </section>
 
-    <footer><span>🌈 ADEDANHA PARTY</span><span>Feito para jogar junto.</span></footer>
+    <footer><span>🌈 ADEDANHA PARTY</span><span data-i18n="footerMade">Criado por Jônatas Afonso</span></footer>
   </main>
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <article id="authPanel" class="panel auth-panel modal-card">
+      <button id="authCloseBtn" class="modal-close" type="button" aria-label="Close">✕</button>
+      <div class="panel-icon purple">👤</div>
+      <h2 id="authTitle" data-i18n="account">Conta de jogador</h2>
+      <p data-i18n="accountIntro">Cria uma conta gratuita para teres um perfil permanente e poderes participar no ranking semanal.</p>
+      <div class="auth-fields">
+        <div id="authNameFields">
+          <label for="authUsername" data-i18n="username">Nome de utilizador</label>
+          <input id="authUsername" maxlength="18" placeholder="Ex.: jogador_123" autocomplete="username">
+          <label for="authDisplayName" data-i18n="displayName">Nome público</label>
+          <input id="authDisplayName" maxlength="24" placeholder="Como aparecerás no jogo">
+        </div>
+        <label for="authEmail" data-i18n="email">E-mail</label>
+        <input id="authEmail" type="email" placeholder="you@email.com" autocomplete="email">
+        <label for="authPassword" data-i18n="password">Palavra-passe</label>
+        <input id="authPassword" type="password" minlength="8" placeholder="Mínimo de 8 caracteres" autocomplete="current-password">
+      </div>
+      <div class="auth-actions">
+        <button id="authSubmitBtn" class="btn btn-primary" type="button">Criar conta</button>
+        <button id="authModeBtn" class="copy-btn" type="button">Já tenho conta</button>
+        <button id="authResetBtn" class="copy-btn" type="button">Recuperar palavra-passe</button>
+        <button id="authLogoutBtn" class="copy-btn hidden" type="button">Terminar sessão</button>
+      </div>
+      <p id="authStatus" class="tiny-note" aria-live="polite">Podes continuar como convidado numa partida privada.</p>
+    </article>
+  </div>
   <div id="toast" class="toast" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/app.js" defer></script>
